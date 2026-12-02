@@ -4,7 +4,7 @@
  */
 export const CONFIG = {
   evento: {
-    data: "21.NOV.26",
+    data: "04.DEZ.26",
     horario: "20:00",
     local: "SQUARE HUB\nTAGUATINGA",
     cidade: "Brasília/DF",
