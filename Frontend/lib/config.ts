@@ -4,10 +4,10 @@
  */
 export const CONFIG = {
   evento: {
-    data: "04.DEZ.26",
+    data: "18.DEZ.26",
     horario: "20:00",
-    local: "SQUARE HUB\nTAGUATINGA",
+    local: "VL SHOW\nVIA LESTE",
     cidade: "Brasília/DF",
-    valor: 30.0, // valor do ingresso em reais
+    valor: 25.0, // valor do ingresso em reais
   },
 };
