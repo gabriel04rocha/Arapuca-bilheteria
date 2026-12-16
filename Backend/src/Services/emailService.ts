@@ -44,12 +44,6 @@ export async function sendEmailToBuyer(
         <span style="font-size: 25px">Seu código: <strong>${confirmationCode}</strong></span> 
       </p>
     </div>`,
-    attachments: [
-      {
-        filename: `ingresso-Arapuca.jpg`,
-        content: ticketTemplate.toString("base64"),
-      },
-    ],
   });
 
   if (error) {
