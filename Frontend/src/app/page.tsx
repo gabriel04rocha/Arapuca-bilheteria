@@ -107,7 +107,29 @@ export default function Home() {
   return (
     <div className=" w-screen min-h-screen wrap">
       <div className="hero flex flex-col justify-center items-center">
-        <img src="/logo.png" alt="Arapuca" className="logomarca" />
+        <img src="/Arapuca desande.png" alt="Arapuca" className="logomarca" />
+      </div>
+
+      <div>
+        <img
+          src="/shape.png"
+          alt=""
+          className="absolute opacity-25 top-[50%] right-[50%] md:left-[50%]"
+        />
+      </div>
+      <div>
+        <img
+          src="/shape.png"
+          alt=""
+          className="absolute opacity-25 top-[0%] md:top-[-30%] left-[30%] md:left-[60%] rotate-80"
+        />
+      </div>
+      <div>
+        <img
+          src="/shape.png"
+          alt=""
+          className="absolute opacity-25 top-[80%] md:top-[20%] left-[50%] md:left-[-50%] rotate-30"
+        />
       </div>
 
       <div className="stats gap-0 md:gap-10">
