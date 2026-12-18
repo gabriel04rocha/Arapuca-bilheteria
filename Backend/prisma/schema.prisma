@@ -7,7 +7,7 @@ datasource db {
   provider = "postgresql"
 }
 
-model Invoice {
+model Invoice { 
   id                   String @id @default(cuid())
   price                Int
   orderNsu             String  @unique

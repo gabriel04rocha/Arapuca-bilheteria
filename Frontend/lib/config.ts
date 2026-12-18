@@ -8,6 +8,6 @@ export const CONFIG = {
     horario: "20:00",
     local: "VL SHOW\nVIA LESTE",
     cidade: "Brasília/DF",
-    valor: 25.0, // valor do ingresso em reais
+    valor: 30.0, // valor do ingresso em reais
   },
 };
