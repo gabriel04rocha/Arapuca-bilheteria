@@ -6,6 +6,7 @@ import { CONFIG } from "@/lib/config";
 import FormComponent from "./components/TicketInfoComponent";
 import axios from "axios";
 import { Button } from "@/components/ui/button";
+import { authClient } from "../lib/auth-client";
 
 export type submittedUserdata = {
   name: string;
@@ -46,12 +47,18 @@ export default function Home() {
         `${process.env.NEXT_PUBLIC_API_URL}/pagamento`,
         {
           userName: userData.name,
-          userEmail: userData.email,
+          userEmail: userData.email.trim().toLowerCase(),
           userCPF: userData.cpf.replace(/\D/g, ""),
           userPhone: userData.phone,
         },
       );
-      window.location.replace(response.data.url);
+      const { data: session } = await authClient.getSession();
+
+      if (!session) {
+        window.location.replace("login?with_pending=true");
+      } else {
+        window.location.replace(response.data.url);
+      }
     } catch (error) {
       if (axios.isAxiosError(error)) {
         if (error.response?.status === 409) {
@@ -105,190 +112,203 @@ export default function Home() {
   }, [alertSwitch]);
 
   return (
-    <div className=" w-screen min-h-screen wrap">
-      <div className="hero flex flex-col justify-center items-center">
-        <img src="/Arapuca desande.png" alt="Arapuca" className="logomarca" />
+    <>
+      <div className="w-full flex p-5 gap-5 bg-black">
+        <button
+          className="bg-white/50 p-3 rounded-md"
+          onClick={() => {
+            window.location.replace("/login");
+          }}
+        >
+          Login
+        </button>
+        <button className="bg-white/50 p-3 rounded-md">Registre-se</button>
       </div>
+      <div className=" w-screen min-h-screen wrap">
+        <div className="hero flex flex-col justify-center items-center">
+          <img src="/Arapuca desande.png" alt="Arapuca" className="logomarca" />
+        </div>
 
-      <div>
-        <img
-          src="/shape.png"
-          alt=""
-          className="absolute opacity-25 top-[50%] right-[50%] md:left-[50%]"
-        />
-      </div>
-      <div>
-        <img
-          src="/shape.png"
-          alt=""
-          className="absolute opacity-25 top-[0%] md:top-[-30%] left-[30%] md:left-[60%] rotate-80"
-        />
-      </div>
-      <div>
-        <img
-          src="/shape.png"
-          alt=""
-          className="absolute opacity-25 top-[80%] md:top-[20%] left-[50%] md:left-[-50%] rotate-30"
-        />
-      </div>
+        <div>
+          <img
+            src="/shape.png"
+            alt=""
+            className="absolute opacity-25 top-[50%] right-[50%] md:left-[50%]"
+          />
+        </div>
+        <div>
+          <img
+            src="/shape.png"
+            alt=""
+            className="absolute opacity-25 top-[0%] md:top-[-30%] left-[30%] md:left-[60%] rotate-80"
+          />
+        </div>
+        <div>
+          <img
+            src="/shape.png"
+            alt=""
+            className="absolute opacity-25 top-[80%] md:top-[20%] left-[50%] md:left-[-50%] rotate-30"
+          />
+        </div>
 
-      <div className="stats gap-0 md:gap-10">
-        <div className="slice flex flex-col justify-center items-center text-center relative">
-          <div className="font-bahisy text-[200%] text-red-600">Data</div>
-          <div className="font-hanson text-[195%] md:text-[300%] leading-8 md:leading-10">
-            {CONFIG.evento.data}
-            <br />
-            {CONFIG.evento.horario}
+        <div className="stats gap-0 md:gap-10">
+          <div className="slice flex flex-col justify-center items-center text-center relative">
+            <div className="font-bahisy text-[200%] text-red-600">Data</div>
+            <div className="font-hanson text-[195%] md:text-[300%] leading-8 md:leading-10">
+              {CONFIG.evento.data}
+              <br />
+              {CONFIG.evento.horario}
+            </div>
+          </div>
+          <div className="slice flex flex-col justify-center items-center text-center">
+            <div className="font-bahisy text-[200%] text-red-600">Local</div>
+            <div className="font-hanson text-[145%] md:text-[235%] leading-5 md:leading-10">
+              {CONFIG.evento.local}
+            </div>
+          </div>
+          <div className="slice flex flex-col justify-center items-center text-center">
+            <div className="font-bahisy text-[200%] text-red-600">Ingresso</div>
+            <div className="font-hanson text-[280%] leading-10">
+              {`${CONFIG.evento.valor},00`}
+              <br />
+              REAIS
+            </div>
           </div>
         </div>
-        <div className="slice flex flex-col justify-center items-center text-center">
-          <div className="font-bahisy text-[200%] text-red-600">Local</div>
-          <div className="font-hanson text-[145%] md:text-[235%] leading-5 md:leading-10">
-            {CONFIG.evento.local}
-          </div>
-        </div>
-        <div className="slice flex flex-col justify-center items-center text-center">
-          <div className="font-bahisy text-[200%] text-red-600">Ingresso</div>
-          <div className="font-hanson text-[280%] leading-10">
-            {`${CONFIG.evento.valor},00`}
-            <br />
-            REAIS
-          </div>
-        </div>
-      </div>
-      <div className="flex flex-col gap-0">
-        <section className="step flex flex-col gap-10 justify-center items-center">
-          <div className="border relative flex flex-col justify-center items-center gap-5 pt-6 pb-3 rounded-lg w-[100%] md:w-[50%] ">
-            <img
-              src="element-1.png"
-              className={`absolute w-[50px] bottom-[50%] right-[87%] md:right-[94%] rotate-[60deg]`}
-            />
-            <img
-              src="element-2.png"
-              className={`absolute top-[65%] left-[90%] md:left-[96%] w-[50px] rotate-[60deg]`}
-            />
+        <div className="flex flex-col gap-0">
+          <section className="step flex flex-col gap-10 justify-center items-center">
+            <div className="border relative flex flex-col justify-center items-center gap-5 pt-6 pb-3 rounded-lg w-[100%] md:w-[50%] ">
+              <img
+                src="element-1.png"
+                className={`absolute w-[50px] bottom-[50%] right-[87%] md:right-[94%] rotate-[60deg]`}
+              />
+              <img
+                src="element-2.png"
+                className={`absolute top-[65%] left-[90%] md:left-[96%] w-[50px] rotate-[60deg]`}
+              />
 
-            <h2 className="step-title font-archivo">Dados</h2>
-            <p className="font-archivo font-extralight text-center leading-5">
-              Cadastre seus dados abaixo para futura <br />
-              confirmação do seu ingresso.
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 w-[100%]">
-            {userData.cpf && !editState && (
-              <div className="border p-5 rounded-lg flex flex-row justify-between">
-                <div className="flex flex-col gap-2">
-                  <h1 className="text-[25px]">Informações salvas:</h1>
-                  <div>
-                    <p>Nome: {userData.name}</p>
-                    <p>E-mail: {userData.email}</p>
-                    <p>Telefone: {userData.phone}</p>
-                    <p>CPF: {userData.cpf}</p>
-                  </div>
-                </div>
-                <svg
-                  onClick={handleEditClick}
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  fill="currentColor"
-                  className="bi bi-pencil-fill"
-                  viewBox="0 0 16 16"
-                >
-                  <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.5.5 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11z" />
-                </svg>
-              </div>
-            )}
-            {editState && (
-              <div className="">
-                <FormComponent submitToParent={handleFormSubmit} />
-              </div>
-            )}
-          </div>
-        </section>
-
-        {!editState && (
-          <section className="flex flex-col justify-center items-center gap-5">
-            <div className="flex flex-col text-center border pl-7 pr-7 pt-7 pb-3 gap-5 rounded-lg">
-              <h2 className="step-title font-archivo">Pagamento</h2>
-              <p className=" font-archivo font-extralight">
-                Clique no botão abaixo para efetuar o pagamento do ingresso.
+              <h2 className="step-title font-archivo">Dados</h2>
+              <p className="font-archivo font-extralight text-center leading-5">
+                Cadastre seus dados abaixo para futura <br />
+                confirmação do seu ingresso.
               </p>
             </div>
-            <div className="flex flex-col justify-center items-center gap-3">
-              <button
-                className="action rounded-lg w-[100%] z-9999"
-                onClick={handleEfetuarPagamento}
-                disabled={gettingPaymentLink}
-              >
-                Efetuar pagamento
-              </button>
-              {gettingPaymentLink && (
+            <div className="flex flex-col gap-3 w-[100%]">
+              {userData.cpf && !editState && (
+                <div className="border p-5 rounded-lg flex flex-row justify-between">
+                  <div className="flex flex-col gap-2">
+                    <h1 className="text-[25px]">Informações salvas:</h1>
+                    <div>
+                      <p>Nome: {userData.name}</p>
+                      <p>E-mail: {userData.email}</p>
+                      <p>Telefone: {userData.phone}</p>
+                      <p>CPF: {userData.cpf}</p>
+                    </div>
+                  </div>
+                  <svg
+                    onClick={handleEditClick}
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    fill="currentColor"
+                    className="bi bi-pencil-fill"
+                    viewBox="0 0 16 16"
+                  >
+                    <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.5.5 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11z" />
+                  </svg>
+                </div>
+              )}
+              {editState && (
                 <div className="">
-                  <img src="/loading-icon.gif" width="30px" />
+                  <FormComponent submitToParent={handleFormSubmit} />
                 </div>
               )}
             </div>
           </section>
-        )}
-        {isAlertVisible && (
-          <Alert
-            className={`
+
+          {!editState && (
+            <section className="flex flex-col justify-center items-center gap-5">
+              <div className="flex flex-col text-center border pl-7 pr-7 pt-7 pb-3 gap-5 rounded-lg">
+                <h2 className="step-title font-archivo">Pagamento</h2>
+                <p className=" font-archivo font-extralight">
+                  Clique no botão abaixo para efetuar o pagamento do ingresso.
+                </p>
+              </div>
+              <div className="flex flex-col justify-center items-center gap-3">
+                <button
+                  className="action rounded-lg w-[100%] z-9999"
+                  onClick={handleEfetuarPagamento}
+                  disabled={gettingPaymentLink}
+                >
+                  Efetuar pagamento
+                </button>
+                {gettingPaymentLink && (
+                  <div className="">
+                    <img src="/loading-icon.gif" width="30px" />
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+          {isAlertVisible && (
+            <Alert
+              className={`
         transition-all ease-in-out duration-300 fixed bottom-[10%] left-[25%] md:left-[70%]
         ${!isLeaving ? " animate-in fade-in slide-in-from-right-2" : ""}
         ${isLeaving ? " animate-out fade-out slide-out-to-top2" : ""}
         `}
-          >
-            <AlertTitle>Erro!</AlertTitle>
-            <AlertDescription>{alertMessage}</AlertDescription>
-          </Alert>
-        )}
-        <div className="flex flex-col gap-3 mt-5">
-          <div className="w-full flex flex-row justify-center items-center">
-            <div className="flex flex-row justify-center items-center w-[30%] md:w-[5%] gap-2">
-              <img
-                src="/whatsapp2.png"
-                alt="WhatsApp"
-                className="min-w-0 flex-1 object-contain"
-                onClick={() => setWhatsAppVisible(!whatsappVisible)}
-              />
-              <a
-                href="https://www.instagram.com/ar4puca"
-                target="_blank"
-                className="min-w-0 flex-1 object-contain"
-              >
-                <img src="/instagram.png" alt="Instagram" />
-              </a>
-            </div>
-          </div>
-          <div className="flex justify-center items-center">
-            <div
-              className={`flex flex-col gap-2  w-[60%] md:w-[15%] transition-all ease-in-out duration-300 ${whatsappVisible ? "opacity-0 invisible" : "opacity-100 visible"}`}
             >
-              <Button className="text-left">
+              <AlertTitle>Erro!</AlertTitle>
+              <AlertDescription>{alertMessage}</AlertDescription>
+            </Alert>
+          )}
+          <div className="flex flex-col gap-3 mt-5">
+            <div className="w-full flex flex-row justify-center items-center">
+              <div className="flex flex-row justify-center items-center w-[30%] md:w-[5%] gap-2">
+                <img
+                  src="/whatsapp2.png"
+                  alt="WhatsApp"
+                  className="min-w-0 flex-1 object-contain"
+                  onClick={() => setWhatsAppVisible(!whatsappVisible)}
+                />
                 <a
-                  href="https://api.whatsapp.com/send?phone=5561982403742&text=Estou com problemas para efetuar o pagamento do ingresso."
+                  href="https://www.instagram.com/ar4puca"
                   target="_blank"
-                  rel="noopener noreferrer"
+                  className="min-w-0 flex-1 object-contain"
                 >
-                  Falar com Gabriel (Desenvolvedor)
+                  <img src="/instagram.png" alt="Instagram" />
                 </a>
-              </Button>
-              <Button className="text-left">
-                <a
-                  href="https://api.whatsapp.com/send?phone=556182111765&text=Estou com problemas para efetuar o pagamento do ingresso."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Falar com Luiz (Organizador)
-                </a>
-              </Button>
+              </div>
+            </div>
+            <div className="flex justify-center items-center">
+              <div
+                className={`flex flex-col gap-2  w-[60%] md:w-[15%] transition-all ease-in-out duration-300 ${whatsappVisible ? "opacity-0 invisible" : "opacity-100 visible"}`}
+              >
+                <Button className="text-left">
+                  <a
+                    href="https://api.whatsapp.com/send?phone=5561982403742&text=Estou com problemas para efetuar o pagamento do ingresso."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Falar com Gabriel (Desenvolvedor)
+                  </a>
+                </Button>
+                <Button className="text-left">
+                  <a
+                    href="https://api.whatsapp.com/send?phone=556182111765&text=Estou com problemas para efetuar o pagamento do ingresso."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Falar com Luiz (Organizador)
+                  </a>
+                </Button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <footer>Arapuca, bilheteria online</footer>
-    </div>
+        <footer>Arapuca, bilheteria online</footer>
+      </div>
+    </>
   );
 }

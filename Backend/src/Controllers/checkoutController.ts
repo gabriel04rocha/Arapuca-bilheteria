@@ -1,7 +1,9 @@
 import {
   confirmInvoicePayment,
   createInvoice,
+  getinvoiceByUserEmail,
   getTicketByCPF,
+  updateInvoice,
 } from "../Services/dbService.js";
 import { createPaymentLink } from "../Services/infinitePayService.js";
 import type { userReceivedInfo } from "../types/internalDataTypes.js";
@@ -11,6 +13,9 @@ import { AppError } from "../errors/AppError.js";
 import { FastifyReply, FastifyRequest } from "fastify";
 import { sendEmailToBuyer } from "../Services/emailService.js";
 import { EmailSendingError } from "../errors/EmailSendingError.js";
+import { auth } from "../lib/auth.js";
+import { fromNodeHeaders } from "better-auth/node";
+import { DbError } from "../errors/DbError.js";
 
 export const getPaymentLink = async (
   request: FastifyRequest<{
@@ -19,6 +24,7 @@ export const getPaymentLink = async (
   reply: FastifyReply,
 ) => {
   try {
+    let userId;
     const existingTicket = await getTicketByCPF(request.body.userCPF);
 
     if (existingTicket) {
@@ -29,19 +35,31 @@ export const getPaymentLink = async (
       });
     }
 
+    const userSession = await auth.api.getSession({
+      headers: fromNodeHeaders(request.headers),
+    });
+
+    if (userSession?.user) {
+      userId = userSession.user.id;
+    }
+
     const orderNsu = crypto.randomUUID();
     const paymentLink = await createPaymentLink(request.body, orderNsu);
+
     if (paymentLink.url.startsWith("https://")) {
-      await createInvoice(request.body, orderNsu);
+      await createInvoice(request.body, orderNsu, paymentLink.url, userId);
+
       request.log.info(
         {
           order_nsu: orderNsu,
         },
         "Link de pagamento criado com sucesso.",
       );
+
       return reply.status(200).send(paymentLink);
     } else {
       request.log.error("Falha ao criar o link de pagamento.");
+
       throw new AppError({
         name: "PAYMENT_LINK_CREATION_FAILED",
         statusCode: 500,
@@ -72,6 +90,67 @@ export const getPaymentLink = async (
     return reply.status(500).send({
       name: "INTERNAL_SERVER_ERROR",
       message: "Erro interno do servidor.",
+    });
+  }
+};
+
+export const returnPaymentLink = async (
+  request: FastifyRequest<{
+    Body: userReceivedInfo;
+  }>,
+  reply: FastifyReply,
+) => {
+  const userSession = await auth.api.getSession({
+    headers: fromNodeHeaders(request.headers),
+  });
+
+  console.log(userSession?.user);
+
+  try {
+    if (!userSession?.user) {
+      throw new AppError({
+        name: "USER_IS_NOT_AUTHENTICATED",
+        statusCode: 401,
+        message: "O usuário deve estar logado para usar este recurso.",
+      });
+    }
+
+    const userEmail = userSession?.user.email;
+
+    const pendingInvoice = await getinvoiceByUserEmail(
+      userEmail.trim().toLowerCase(),
+    );
+
+    await updateInvoice(userSession.user.id, pendingInvoice.id);
+
+    reply.code(200).send({ paymentLink: pendingInvoice.payment_url });
+  } catch (error) {
+    if (error instanceof AppError) {
+      request.log.error(
+        "O usuário deverá estar logado para usar este recurso.",
+      );
+      return reply.code(401).send({
+        name: error.name,
+        message: error.message,
+      });
+    }
+
+    if (error instanceof DbError) {
+      request.log.error(
+        "Não foi encontrado nenhum pedido para o usuário especificado.",
+      );
+      return reply.code(404).send({
+        name: error.name,
+        message: error.message,
+      });
+    }
+
+    request.log.error(
+      "Houve um erro interno do servidor ao retornar o link de pagamento.",
+    );
+    return reply.code(500).send({
+      name: "INTERNAL_SERVER_ERROR",
+      message: "Houve um erro interno do servidor.",
     });
   }
 };

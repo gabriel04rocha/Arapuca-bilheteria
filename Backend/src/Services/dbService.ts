@@ -10,17 +10,21 @@ import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
 export const createInvoice = async (
   payloadData: userReceivedInfo,
   orderNsu: string,
+  paymentLink: string,
+  userId: string | undefined = undefined,
 ) => {
   try {
     await fastify.prisma.invoice.create({
       data: {
         price: env.ticketPriceCents,
-        orderNsu: orderNsu,
-        customerName: payloadData.userName,
-        customerCPF: payloadData.userCPF,
-        customerPhoneNumber: payloadData.userPhone,
-        customerEmail: payloadData.userEmail,
-        paymentConfirmed: false,
+        user_id: userId,
+        order_nsu: orderNsu,
+        payment_url: paymentLink,
+        customer_name: payloadData.userName,
+        customer_cpf: payloadData.userCPF,
+        customer_phone_number: payloadData.userPhone,
+        customer_email: payloadData.userEmail.trim().toLowerCase(),
+        payment_status: "PENDING",
       },
     });
   } catch (error) {
@@ -51,7 +55,7 @@ export const confirmInvoicePayment = async (
 
   return await fastify.prisma.$transaction(async (prisma) => {
     const invoice = await prisma.invoice.findUnique({
-      where: { orderNsu: payloadData.order_nsu },
+      where: { order_nsu: payloadData.order_nsu },
     });
 
     if (!invoice) {
@@ -71,41 +75,50 @@ export const confirmInvoicePayment = async (
       });
     }
 
-    if (invoice.paymentConfirmed) {
+    if (invoice.payment_status === "PAID") {
       const ticket = await prisma.ticket.findUnique({
-        where: { invoiceId: invoice.id },
+        where: { invoice_id: invoice.id },
       });
 
-      if (ticket && invoice.transactionNsu === payloadData.transaction_nsu) {
+      if (ticket && invoice.transaction_nsu === payloadData.transaction_nsu) {
         return {
-          buyerEmail: invoice.customerEmail,
+          buyerEmail: invoice.customer_email,
           confirmationID: confirmationID,
         };
       }
     }
 
     const updatedInvoice = await prisma.invoice.update({
-      where: { orderNsu: payloadData.order_nsu },
+      where: { order_nsu: payloadData.order_nsu },
       data: {
-        paymentConfirmed: true,
-        transactionNsu: payloadData.transaction_nsu,
-        invoiceSlug: payloadData.invoice_slug,
-        receiptUrl: payloadData.receipt_url,
+        payment_status: "PAID",
+        transaction_nsu: payloadData.transaction_nsu,
+        invoice_slug: payloadData.invoice_slug,
+        receipt_url: payloadData.receipt_url,
       },
     });
 
     try {
+      if (!updatedInvoice.user_id) {
+        throw new AppError({
+          name: "INVOICE_DOES_NOT_HAVE_USER_ID",
+          statusCode: 409,
+          message: "O pedido não tem um usuário vinculado.",
+        });
+      }
+
       await prisma.ticket.create({
         data: {
-          customerCPF: updatedInvoice.customerCPF,
-          confirmationId: confirmationID,
-          invoiceId: updatedInvoice.id,
-          valid: true,
+          user_id: updatedInvoice.user_id ?? undefined,
+          customer_cpf: updatedInvoice.customer_cpf,
+          confirmation_id: confirmationID,
+          invoice_id: updatedInvoice.id,
+          ticket_status: "VALID",
         },
       });
 
       return {
-        buyerEmail: invoice.customerEmail,
+        buyerEmail: invoice.customer_email,
         confirmationID: confirmationID,
       };
     } catch (error) {
@@ -127,21 +140,22 @@ export const confirmInvoicePayment = async (
 export const getTicketsByConfirmedStatus = async () => {
   const tickets = await fastify.prisma.ticket.findMany({
     where: {
+      ticket_status: "VALID",
       invoice: {
-        paymentConfirmed: true,
+        payment_status: "PAID",
       },
     },
     select: {
       id: true,
-      confirmationId: true,
-      valid: true,
+      confirmation_id: true,
+      ticket_status: true,
 
       invoice: {
         select: {
-          customerName: true,
-          customerCPF: true,
-          customerPhoneNumber: true,
-          customerEmail: true,
+          customer_name: true,
+          customer_cpf: true,
+          customer_phone_number: true,
+          customer_email: true,
         },
       },
     },
@@ -158,10 +172,29 @@ export const getTicketsByConfirmedStatus = async () => {
   return tickets;
 };
 
+export const getTicketsByUserId = async (userId: string) => {
+  const tickets = await fastify.prisma.ticket.findMany({
+    where: {
+      user_id: userId,
+    },
+  });
+
+  if (!tickets) {
+    throw new DbError({
+      name: "TICKETS_NOT_FOUND",
+      statusCode: 404,
+      message:
+        "Não foi encontrado nenhum ingresso para o usuário especificado.",
+    });
+  }
+
+  return tickets;
+};
+
 export const getInvoiceByCPF = async (userCPF: string) => {
   const tickets = await fastify.prisma.ticket.findUnique({
     where: {
-      customerCPF: userCPF,
+      customer_cpf: userCPF,
     },
   });
   if (tickets) {
@@ -172,7 +205,7 @@ export const getInvoiceByCPF = async (userCPF: string) => {
 export const getInvoiceById = async (orderNsu: string) => {
   const tickets = await fastify.prisma.invoice.findUnique({
     where: {
-      orderNsu: orderNsu,
+      order_nsu: orderNsu,
     },
   });
   if (tickets) {
@@ -180,10 +213,40 @@ export const getInvoiceById = async (orderNsu: string) => {
   }
 };
 
+export const getinvoiceByUserEmail = async (userEmail: string) => {
+  const pendingInvoice = await fastify.prisma.invoice.findFirst({
+    where: {
+      payment_status: "PENDING",
+      customer_email: userEmail,
+    },
+  });
+
+  if (!pendingInvoice) {
+    throw new DbError({
+      name: "INVOICE_NOT_FOUND",
+      statusCode: 404,
+      message: "Não foi possível encontrar o pedido pelo e-mail especificado.",
+    });
+  }
+
+  return pendingInvoice;
+};
+
+export const updateInvoice = async (userId: string, invoiceId: string) => {
+  const updatedInvoice = await fastify.prisma.invoice.update({
+    where: {
+      id: invoiceId,
+    },
+    data: {
+      user_id: userId,
+    },
+  });
+};
+
 export const getTicketByCPF = async (userCPF: string) => {
   const tickets = await fastify.prisma.ticket.findFirst({
     where: {
-      customerCPF: userCPF,
+      customer_cpf: userCPF,
     },
   });
   if (tickets) {
@@ -196,7 +259,7 @@ export const getTicketByCPF = async (userCPF: string) => {
 export const validateDbTicket = async (confirmationID: string) => {
   const ticket = await getTicketByConfirmationID(confirmationID);
 
-  if (!ticket.valid) {
+  if (ticket.ticket_status === "USED") {
     throw new AppError({
       name: "TICKET_IS_ALREADY_INVALID",
       message:
@@ -207,11 +270,11 @@ export const validateDbTicket = async (confirmationID: string) => {
 
   await fastify.prisma.ticket.update({
     where: {
-      confirmationId: confirmationID,
+      confirmation_id: confirmationID,
     },
 
     data: {
-      valid: false,
+      ticket_status: "USED",
     },
   });
 };
@@ -219,7 +282,7 @@ export const validateDbTicket = async (confirmationID: string) => {
 export const getTicketByConfirmationID = async (confirmationID: string) => {
   const ticket = await fastify.prisma.ticket.findFirst({
     where: {
-      confirmationId: confirmationID,
+      confirmation_id: confirmationID,
     },
   });
 

@@ -1,5 +1,8 @@
 import Fastify from "fastify";
-import checkoutRoutes from "./Routes/checkoutRoutes.js";
+import {
+  checkoutRoutes,
+  protectedCheckoutRoutes,
+} from "./Routes/checkoutRoutes.js";
 import cors from "@fastify/cors";
 import { fromNodeHeaders } from "better-auth/node";
 import { auth } from "./lib/auth.js";
@@ -69,6 +72,8 @@ await fastify.register(checkoutRoutes);
 
 await fastify.register(async (fastify) => {
   fastify.addHook("preHandler", requireAuth());
+
+  await fastify.register(protectedCheckoutRoutes);
 
   await fastify.register(dbRoutes);
 

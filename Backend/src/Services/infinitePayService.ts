@@ -22,6 +22,7 @@ export async function createPaymentLink(
             description: "Ingresso Arapuca",
           },
         ],
+        redirect_url: "https://ar4puca.com.br/obrigado",
         order_nsu: orderNsu,
         customer: {
           name: userData.userName,

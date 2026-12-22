@@ -1,4 +1,4 @@
-type errorNames = "TICKETS_NOT_FOUND";
+type errorNames = "TICKETS_NOT_FOUND" | "INVOICE_NOT_FOUND";
 
 export class DbError extends Error {
   name: errorNames;

@@ -28,7 +28,7 @@ type Inputs = {
 
 export default function loginPage() {
   const [alertSwitch, setAlertSwitch] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [isAlertVisible, setIsAlertVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState<String | undefined>("");
   const [isLeaving, setIsLeaving] = useState(false);

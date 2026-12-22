@@ -33,7 +33,6 @@ export default function guestListPage() {
   const [isAlertVisible, setIsAlertVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLeaving, setIsLeaving] = useState(false);
-  const [permissions, setPermissions] = useState<String[]>([]);
   const [guests, setGuests] = useState<guestTicketInformation[]>([]);
   const [alertType, setAlertType] = useState<
     "destructive" | "default" | null | undefined
@@ -136,7 +135,7 @@ export default function guestListPage() {
     setAlertType(type);
     setIsAlertVisible(true);
     setErrorMessage(alertMessage);
-    alertSwitch ? setAlertSwitch(false) : setAlertSwitch(true);
+    setAlertSwitch(!alertSwitch);
   }
 
   useEffect(() => {

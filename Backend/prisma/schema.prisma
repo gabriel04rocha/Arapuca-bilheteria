@@ -8,29 +8,51 @@ datasource db {
 }
 
 model Invoice { 
-  id                   String @id @default(cuid())
-  price                Int
-  orderNsu             String  @unique
-  invoiceSlug          String? @unique
-  transactionNsu       String? @unique
-  receiptUrl           String?
-  ticket               Ticket?
-  customerName         String
-  customerCPF          String
-  customerPhoneNumber  String
-  customerEmail        String
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
-  paymentConfirmed     Boolean 
+  id                     String        @id @default(cuid())
+  user_id                String? 
+  price                  Int
+  order_nsu              String        @unique
+  invoice_slug           String?       @unique
+  transaction_nsu        String?       @unique
+  payment_url            String        @unique
+  receipt_url            String?
+  ticket                 Ticket?
+  customer_name          String
+  customer_cpf           String
+  customer_phone_number  String
+  customer_email         String
+  created_at             DateTime      @default(now())
+  updated_at             DateTime      @updatedAt
+  payment_status         PaymentStatus @default(PENDING)
+
+  user                   User? @relation(fields: [user_id], references: [id]) 
+}
+
+enum PaymentStatus {
+  PENDING
+  CANCELLED
+  PAID
+  FAILED
+  EXPIRED
+  REFUNDED
 }
 
 model Ticket {
-  id                String   @id @default(cuid())
-  confirmationId    String   @unique
-  customerCPF       String   @unique
-  invoiceId         String   @unique
-  valid             Boolean
-  invoice           Invoice @relation(fields: [invoiceId], references: [id])
+  id                 String       @id @default(cuid())
+  user_id            String       @unique
+  confirmation_id    String       @unique
+  customer_cpf       String       @unique
+  invoice_id         String       @unique
+  ticket_status      TicketStatus @default(VALID)
+  invoice            Invoice @relation(fields: [invoice_id], references: [id])
+  user               User @relation(fields: [user_id], references: [id])
+}
+
+enum TicketStatus {
+  CANCELLED
+  VALID
+  USED
+  EXPIRED
 }
 
 model User {
@@ -39,6 +61,8 @@ model User {
   email         String
   role          String?
   banned        Boolean?
+  ticket        Ticket?
+  invoice       Invoice[]
   banReason     String?
   banExpires    DateTime?
   emailVerified Boolean   @default(false)

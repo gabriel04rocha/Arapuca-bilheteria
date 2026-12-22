@@ -1,13 +1,14 @@
 import {
   getPaymentLink,
   confirmPayment,
+  returnPaymentLink,
 } from "../Controllers/checkoutController.js";
 import { FastifyInstance } from "fastify";
 import infinitePayCallbackDataSchema from "../schemas/infinitePayCallbackData.json" with { type: "json" };
 import infinitePayItemSchema from "../schemas/infinitePayItemSchema.json" with { type: "json" };
 import invoiceCreationSchema from "../schemas/invoiceCreation.json" with { type: "json" };
 
-async function checkoutRoutes(app: FastifyInstance) {
+export async function checkoutRoutes(app: FastifyInstance) {
   app.addSchema(infinitePayItemSchema);
   app.addSchema(infinitePayCallbackDataSchema);
   app.addSchema(invoiceCreationSchema);
@@ -37,4 +38,6 @@ async function checkoutRoutes(app: FastifyInstance) {
   );
 }
 
-export default checkoutRoutes;
+export async function protectedCheckoutRoutes(app: FastifyInstance) {
+  app.get("/pagamento-pendente", returnPaymentLink);
+}

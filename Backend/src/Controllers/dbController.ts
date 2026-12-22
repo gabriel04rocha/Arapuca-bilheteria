@@ -1,14 +1,18 @@
 import {
   getTicketsByConfirmedStatus,
+  getTicketsByUserId,
   validateDbTicket,
 } from "../Services/dbService.js";
 import { confirmationIdPayload } from "../types/internalDataTypes.js";
-import { createInvoice } from "../Services/dbService.js";
 import { DbError } from "../errors/DbError.js";
-import fastify, { FastifyReply, FastifyRequest } from "fastify";
+import { FastifyReply, FastifyRequest } from "fastify";
 import { auth } from "../lib/auth.js";
 import { AppError } from "../errors/AppError.js";
 import { fromNodeHeaders } from "better-auth/node";
+
+type userTicketParams = {
+  userId: string;
+};
 
 export const getDbTicketsByPaymentStatus = async (
   request: FastifyRequest,
@@ -37,13 +41,13 @@ export const getDbTicketsByPaymentStatus = async (
 
     const tickets = await getTicketsByConfirmedStatus();
     const ticketsToSend = tickets.map(
-      ({ id, confirmationId, invoice, valid }) => ({
+      ({ id, confirmation_id, invoice, ticket_status }) => ({
         id: id,
-        confirmationId: confirmationId,
-        email: invoice.customerEmail,
-        name: invoice.customerName,
-        phone: invoice.customerPhoneNumber,
-        valid: valid,
+        confirmationId: confirmation_id,
+        email: invoice.customer_email,
+        name: invoice.customer_name,
+        phone: invoice.customer_phone_number,
+        ticket_status: ticket_status,
       }),
     );
 
@@ -101,6 +105,36 @@ export const validateTicket = async (
 
     request.log.error(
       "Houve um erro interno do servidor ao invalidar um ingresso.",
+    );
+    return reply.code(500).send({
+      name: "INTERNAL_SERVER_ERROR",
+      message: "Houve um erro interno do servidor.",
+    });
+  }
+};
+
+export const getUserTickets = async (
+  request: FastifyRequest<{ Querystring: userTicketParams }>,
+  reply: FastifyReply,
+) => {
+  try {
+    console.log(request.query.userId);
+
+    const userTickets = await getTicketsByUserId(request.query.userId);
+    return reply.code(200).send(userTickets);
+  } catch (error) {
+    if (error instanceof DbError) {
+      request.log.error(
+        "Não foi encontrado nenhum ingresso para o usuário especificado.",
+      );
+      return reply.code(404).send({
+        name: error.name,
+        message: error.message,
+      });
+    }
+
+    request.log.error(
+      "Houve um erro interno do servidor ao buscar os ingressos do usuário.",
     );
     return reply.code(500).send({
       name: "INTERNAL_SERVER_ERROR",
