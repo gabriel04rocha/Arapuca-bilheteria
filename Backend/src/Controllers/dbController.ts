@@ -19,25 +19,25 @@ export const getDbTicketsByPaymentStatus = async (
   reply: FastifyReply,
 ) => {
   try {
-    const session = await auth.api.getSession({
-      headers: fromNodeHeaders(request.headers),
-    });
+    // const session = await auth.api.getSession({
+    //   headers: fromNodeHeaders(request.headers),
+    // });
 
-    const { success } = await auth.api.userHasPermission({
-      body: {
-        userId: session?.user.id,
-        permissions: { project: ["read_guests"] },
-      },
-    });
+    // const { success } = await auth.api.userHasPermission({
+    //   body: {
+    //     userId: session?.user.id,
+    //     permissions: { project: ["read_guests"] },
+    //   },
+    // });
 
-    if (!success) {
-      throw new AppError({
-        name: "USER_DOES_NOT_HAVE_PERMISSION",
-        message:
-          "O usuário logado não possui permissão para acessar este recurso.",
-        statusCode: 401,
-      });
-    }
+    // if (!success) {
+    //   throw new AppError({
+    //     name: "USER_DOES_NOT_HAVE_PERMISSION",
+    //     message:
+    //       "O usuário logado não possui permissão para acessar este recurso.",
+    //     statusCode: 401,
+    //   });
+    // }
 
     const tickets = await getTicketsByConfirmedStatus();
     const ticketsToSend = tickets.map(
