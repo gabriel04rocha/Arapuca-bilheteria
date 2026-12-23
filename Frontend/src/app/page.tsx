@@ -191,9 +191,9 @@ export default function Home() {
             </button>
           </div>
         ) : (
-          <div className="flex p-5 gap-5">
+          <div className="flex p-5 justify-end gap-5">
             <button
-              className="bg-white/50 pl-3 pr-3 rounded-md"
+              className="border pl-3 pr-3 rounded-md"
               onClick={() => {
                 window.location.replace("/login");
               }}
@@ -201,7 +201,7 @@ export default function Home() {
               Login
             </button>
             <button
-              className="bg-white/50 p-2 pl-3 pr-3 rounded-md"
+              className="border p-2 pl-3 pr-3 rounded-md"
               onClick={() => {
                 window.location.replace("/registrar");
               }}
@@ -212,33 +212,35 @@ export default function Home() {
         )}
       </div>
 
-      <div className="w-screen min-h-screen wrap">
-        <div className="hero flex flex-col justify-center items-center">
-          <img src="/Arapuca desande.png" alt="Arapuca" className="logomarca" />
-        </div>
+      <div className="w-screen min-h-screen wrap flex gap-15 flex-col">
+        <div>
+          <div className="hero flex flex-col justify-center items-center">
+            <img src="/logo.png" alt="Arapuca" className="logomarca" />
+          </div>
 
-        <div className="stats gap-0 md:gap-10">
-          <div className="slice flex flex-col justify-center items-center text-center relative">
-            <div className="font-bahisy text-[200%] text-red-600">Data</div>
-            <div className="font-hanson text-[195%] md:text-[300%] leading-8 md:leading-10">
-              {CONFIG.evento.data}
-              <br />
-              {CONFIG.evento.horario}
+          <div className="stats gap-0 md:gap-10 flex flex-row justify-around items-center w-full">
+            <div className="slice flex flex-col justify-center items-center text-center relative">
+              <div className=" text-[200%] text-white-600">Data</div>
+              <div className="font-hanson text-[195%] md:text-[300%] leading-8 md:leading-10">
+                {CONFIG.evento.data}
+                <br />
+                {CONFIG.evento.horario}
+              </div>
             </div>
-          </div>
-          <div className="slice flex flex-col justify-center items-center text-center">
-            <div className="font-bahisy text-[200%] text-red-600">Local</div>
-            <div className="font-hanson text-[145%] md:text-[235%] leading-5 md:leading-10">
-              {CONFIG.evento.local}
+            <div className="slice flex flex-col justify-center items-center text-center">
+              <div className=" text-[200%] text-white-600">Local</div>
+              <div className="font-hanson text-[145%] md:text-[235%] leading-5 md:leading-10">
+                {CONFIG.evento.local}
+              </div>
             </div>
-          </div>
-          <div className="slice flex flex-col justify-center items-center text-center">
-            <div className="font-bahisy text-[200%] text-red-600">Ingresso</div>
-            <div className="font-hanson text-[280%] leading-10">
-              {`${CONFIG.evento.valor},00`}
-              <br />
-              REAIS
-            </div>
+            {/* <div className="slice flex flex-col justify-center items-center text-center">
+              <div className=" text-[200%] text-red-600">Ingresso</div>
+              <div className="font-hanson text-[280%] leading-10">
+                {`${CONFIG.evento.valor},00`}
+                <br />
+                REAIS
+              </div>
+            </div> */}
           </div>
         </div>
 
@@ -313,7 +315,7 @@ export default function Home() {
             <div>
               <section className="step flex flex-col gap-10 justify-center items-center">
                 <div className="border relative flex flex-col justify-center items-center gap-5 pt-6 pb-3 rounded-lg w-[100%] md:w-[50%]">
-                  <img
+                  {/* <img
                     src="element-1.png"
                     className="absolute w-[50px] bottom-[50%] right-[87%] md:right-[94%] rotate-[60deg]"
                     alt=""
@@ -322,7 +324,7 @@ export default function Home() {
                     src="element-2.png"
                     className="absolute top-[65%] left-[90%] md:left-[96%] w-[50px] rotate-[60deg]"
                     alt=""
-                  />
+                  /> */}
 
                   <h2 className="step-title font-archivo">Dados</h2>
                   <p className="font-archivo font-extralight text-center leading-5">
@@ -466,7 +468,7 @@ export default function Home() {
           </div>
         </div>
 
-        <footer>Arapuca, bilheteria online</footer>
+        <footer>Grove Eventos, bilheteria online</footer>
       </div>
     </>
   );

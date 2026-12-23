@@ -9,9 +9,10 @@ export async function sendEmailToBuyer(
 ) {
   const resend = new Resend(env.ResendApiKey);
   const { error } = await resend.emails.send({
-    from: "Ar4puca <contato@ar4puca.com.br>",
+    from: env.senderEmailAddress,
     to: [buyerEmail],
-    subject: "Seu pagamento foi confirmado. Prepare-se para o desande.",
+    subject:
+      "Seu pagamento foi confirmado. Prepare-se para a maior festa do ano!",
     html: `<div style="
       max-width: 600px;
       margin: 0 auto;
@@ -33,11 +34,11 @@ export async function sendEmailToBuyer(
       <h1 style="font-size: 45px">Ingresso confirmado.</h1>
 
       <p>
-        Seu pagamento foi confirmado. Seu ingresso está anexado, pronto para confirmar a sua entrada na <span style="font-weight: bold; color: #7a0014">ARAPUCA</span>. Boa sorte.
+        Seu pagamento foi confirmado. Seu ingresso está anexado, pronto para confirmar a sua entrada na Virada Grove.
       </p>
 
       <p>
-        Apresente o código abaixo na portaria para confirmar a sua entrada.
+        Apresente o QR Code abaixo na portaria para confirmar a sua entrada.
       </p>
 
       <p>

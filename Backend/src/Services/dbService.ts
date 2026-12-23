@@ -1,12 +1,10 @@
 import fastify from "../fastify.js";
 import type { userReceivedInfo } from "../types/internalDataTypes.js";
 import { infinitePayCallbackData } from "../types/infinitePayTypes.js";
-import { env } from "../config/env.js";
 import { AppError } from "../errors/AppError.js";
 import { DbError } from "../errors/DbError.js";
 import crypto from "node:crypto";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
-import { Invoice } from "@prisma/client";
 
 export const createInvoice = async (
   payloadData: userReceivedInfo,

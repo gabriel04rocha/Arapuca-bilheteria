@@ -155,9 +155,6 @@ export default function VerifiqueContent() {
             </p>
           </form>
         </div>
-        <p className="font-archivo text-center font-bold text-[125%] md:text-[150%] leading-6">
-          O primeiro passo foi dado.{" "}
-        </p>
         <img src="logo.png" width="100" />
       </div>
     </div>
