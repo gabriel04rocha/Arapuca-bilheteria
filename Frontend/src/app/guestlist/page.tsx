@@ -138,94 +138,94 @@ export default function guestListPage() {
     setAlertSwitch(!alertSwitch);
   }
 
-  useEffect(() => {
-    async function loadPage() {
-      try {
-        async function checkAuth() {
-          const { data: session, error } = await authClient.getSession();
+  // useEffect(() => {
+  //   async function loadPage() {
+  //     try {
+  //       async function checkAuth() {
+  //         const { data: session, error } = await authClient.getSession();
 
-          if (!session || error) {
-            router.replace("/login");
-            return;
-          }
+  //         if (!session || error) {
+  //           router.replace("/login");
+  //           return;
+  //         }
 
-          setUserEmail(session?.user.email);
-          setUserRole(session.user.role);
+  //         setUserEmail(session?.user.email);
+  //         setUserRole(session.user.role);
 
-          return session;
-        }
+  //         return session;
+  //       }
 
-        const session = await checkAuth();
+  //       const session = await checkAuth();
 
-        if (!session) return;
+  //       if (!session) return;
 
-        const { data, error } = await authClient.admin.hasPermission({
-          userId: session.user.id,
-          permissions: { project: ["read_guests"] },
-        });
+  //       const { data, error } = await authClient.admin.hasPermission({
+  //         userId: session.user.id,
+  //         permissions: { project: ["read_guests"] },
+  //       });
 
-        if (error) {
-          triggerAlert(
-            "Não foi possível verificar as permissões do seu usuário.",
-            "destructive",
-          );
-        }
+  //       if (error) {
+  //         triggerAlert(
+  //           "Não foi possível verificar as permissões do seu usuário.",
+  //           "destructive",
+  //         );
+  //       }
 
-        if (!data?.success) {
-          router.replace("/login");
-          return;
-        }
+  //       if (!data?.success) {
+  //         router.replace("/login");
+  //         return;
+  //       }
 
-        async function loadGuests() {
-          try {
-            const tickets = await axios.get(
-              `${process.env.NEXT_PUBLIC_API_URL}/confirmed-guests`,
-              {
-                withCredentials: true,
-              },
-            );
+  //       async function loadGuests() {
+  //         try {
+  //           const tickets = await axios.get(
+  //             `${process.env.NEXT_PUBLIC_API_URL}/confirmed-guests`,
+  //             {
+  //               withCredentials: true,
+  //             },
+  //           );
 
-            setGuests(tickets.data);
-          } catch (error) {
-            if (isAxiosError(error)) {
-              if (error.response?.status === 401) {
-                router.replace("/login");
-                return;
-              }
+  //           setGuests(tickets.data);
+  //         } catch (error) {
+  //           if (isAxiosError(error)) {
+  //             if (error.response?.status === 401) {
+  //               router.replace("/login");
+  //               return;
+  //             }
 
-              if (error.response?.status === 403) {
-                triggerAlert(
-                  "Você não tem permissão para acessar esta página.",
-                  "destructive",
-                );
-                return;
-              }
+  //             if (error.response?.status === 403) {
+  //               triggerAlert(
+  //                 "Você não tem permissão para acessar esta página.",
+  //                 "destructive",
+  //               );
+  //               return;
+  //             }
 
-              triggerAlert(
-                "Não foi possível carregar a lista de convidados.",
-                "destructive",
-              );
-              return;
-            }
+  //             triggerAlert(
+  //               "Não foi possível carregar a lista de convidados.",
+  //               "destructive",
+  //             );
+  //             return;
+  //           }
 
-            triggerAlert(
-              "Ocorreu um erro inesperado ao carregar a lista de convidados.",
-              "destructive",
-            );
-            return;
-          }
-        }
+  //           triggerAlert(
+  //             "Ocorreu um erro inesperado ao carregar a lista de convidados.",
+  //             "destructive",
+  //           );
+  //           return;
+  //         }
+  //       }
 
-        await loadGuests();
-      } catch (error) {
-        console.log(error);
-      } finally {
-        setLoading(false);
-      }
-    }
+  //       await loadGuests();
+  //     } catch (error) {
+  //       console.log(error);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   }
 
-    loadPage();
-  }, [router]);
+  //   loadPage();
+  // }, [router]);
 
   useEffect(() => {
     const exitTimer = setTimeout(() => {
