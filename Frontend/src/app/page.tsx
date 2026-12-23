@@ -125,6 +125,9 @@ export default function Home() {
           ticketLote: ticketInfo.lote,
           ticketPrice: ticketInfo.preco,
         },
+        {
+          withCredentials: true,
+        },
       );
 
       if (!loggedIn) {
@@ -268,14 +271,6 @@ export default function Home() {
                 {CONFIG.evento.local}
               </div>
             </div>
-            {/* <div className="slice flex flex-col justify-center items-center text-center">
-              <div className=" text-[200%] text-red-600">Ingresso</div>
-              <div className="font-hanson text-[280%] leading-10">
-                {`${CONFIG.evento.valor},00`}
-                <br />
-                REAIS
-              </div>
-            </div> */}
           </div>
         </div>
 
