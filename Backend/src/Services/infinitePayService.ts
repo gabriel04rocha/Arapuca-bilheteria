@@ -22,7 +22,7 @@ export async function createPaymentLink(
             description: `Ingresso Virada Grove ${userData.ticketType} - ${userData.ticketLote}`,
           },
         ],
-        redirect_url: "https://ar4puca.com.br/obrigado",
+        redirect_url: "https://grove.ar4puca.com.br/obrigado",
         order_nsu: orderNsu,
         customer: {
           name: userData.userName,
