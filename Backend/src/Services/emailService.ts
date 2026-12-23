@@ -25,7 +25,7 @@ export async function sendEmailToBuyer(
       box-shadow: 0 0 3 30px black;
     ">
       <img
-        src="https://www.ar4puca.com.br/Arapuca desande.png"
+        src="https://grove.ar4puca.com.br/logo.png"
         alt="Arapuca"
         width="300"
         style="display: block; margin: 0 auto 30px;"
@@ -74,7 +74,7 @@ export async function sendVerificationEmail(userEmail: string, otp: string) {
       box-shadow: 0 0 3 30px black;
     ">
       <img
-        src="https://www.ar4puca.com.br/Arapuca desande.png"
+        src="https://grove.ar4puca.com.br/logo.png"
         alt="Arapuca"
         width="300"
         style="display: block; margin: 0 auto 0px;"
