@@ -38,7 +38,7 @@ export async function sendEmailToBuyer(
       </p>
 
       <p>
-        Apresente o QR Code abaixo na portaria para confirmar a sua entrada.
+        Apresente o código abaixo na portaria para confirmar a sua entrada.
       </p>
 
       <p>

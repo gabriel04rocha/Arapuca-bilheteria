@@ -24,12 +24,12 @@ const TICKET_OPTIONS = {
   masculino: {
     tipo: "masculino",
     lote: "1º Lote",
-    preco: 65,
+    preco: 6500,
   },
   feminino: {
     tipo: "feminino",
     lote: "1º Lote",
-    preco: 50,
+    preco: 5000,
   },
 } as const;
 
