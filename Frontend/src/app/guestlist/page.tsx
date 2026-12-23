@@ -247,9 +247,9 @@ export default function guestListPage() {
     };
   }, [alertSwitch]);
 
-  if (loading) {
-    return <Loading />;
-  }
+  // if (loading) {
+  //   return <Loading />;
+  // }
 
   return (
     <>
