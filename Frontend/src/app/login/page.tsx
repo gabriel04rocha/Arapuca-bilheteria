@@ -53,8 +53,6 @@ export default function loginPage() {
       rememberMe: true,
     });
 
-    console.log(data);
-
     if (error) {
       switch (error.code) {
         case "INVALID_EMAIL_OR_PASSWORD":
@@ -82,13 +80,29 @@ export default function loginPage() {
         );
 
         window.location.replace(response.data.paymentLink);
+
+        return;
       } catch (e) {
+        console.log(e);
         if (axios.isAxiosError(e)) {
           if (e.response?.status == 403) {
+            setAlertSwitch(!alertSwitch);
+            setErrorMessage(
+              "Houve um erro ao fazer a busca do seu pedido. Tente novamente.",
+            );
+            setIsAlertVisible(true);
           }
+
+          setAlertSwitch(!alertSwitch);
+          setErrorMessage(
+            "Houve um erro interno do servidor. Por favor, contate um desenvolvedor.",
+          );
+          setIsAlertVisible(true);
         }
       }
     }
+
+    window.location.replace("/");
   };
   return (
     <div className="w-full min-h-screen flex flex-row justify-center items-end bg-gray">
@@ -134,9 +148,15 @@ export default function loginPage() {
               {errors.password && <span>{errors.password.message}</span>}
             </Field>
           </FieldSet>
+          <a href="">Esqueci minha senha</a>
           <Button type="submit" className="text-[17px] p-5">
             Enviar
           </Button>
+          <a
+            href={`/registrar${new URLSearchParams(document.location.search).get("with_pending") ? "?with_pending=true" : ""}`}
+          >
+            Ainda não tem cadastro?
+          </a>
         </form>
         <div className="w-full flex justify-center md:hidden">
           <img src="/logo.png" alt="Arapuca" className="w-[20%]" />

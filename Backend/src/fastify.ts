@@ -1,4 +1,4 @@
-import Fastify from "fastify";
+import Fastify, { FastifyInstance } from "fastify";
 import {
   checkoutRoutes,
   protectedCheckoutRoutes,
@@ -72,12 +72,15 @@ await fastify.register(checkoutRoutes);
 
 await fastify.register(async (fastify) => {
   fastify.addHook("preHandler", requireAuth());
-
   await fastify.register(protectedCheckoutRoutes);
+});
+
+await fastify.register(async (fastify) => {
+  fastify.addHook("preHandler", requireAuth());
 
   await fastify.register(dbRoutes);
 
-  fastify.register(async () => {
+  await fastify.register(async () => {
     fastify.addHook("preHandler", requireRole(["admin"]));
 
     await fastify.register(adminRoutes);

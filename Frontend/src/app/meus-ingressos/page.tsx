@@ -9,12 +9,14 @@ import {
   AlertTitle,
   AlertDescription,
 } from "@/components/ui/alert";
+import Loading from "../components/loading";
 
 export default function myTicketsPage() {
   const [alertSwitch, setAlertSwitch] = useState(false);
   const [isAlertVisible, setIsAlertVisible] = useState(false);
   // const [userTickets, setUserTickets] = useState < userTickets > []();
   const [errorMessage, setErrorMessage] = useState("");
+  const [loading, setLoading] = useState(true);
   const [isLeaving, setIsLeaving] = useState(false);
   const [alertType, setAlertType] = useState<
     "destructive" | "default" | null | undefined
@@ -34,10 +36,12 @@ export default function myTicketsPage() {
     const checkAuth = async () => {
       const userSession = await authClient.getSession();
 
-      if (!userSession) {
-        window.location.replace("/login");
+      if (!userSession || userSession.data?.user.role !== "admin") {
+        window.location.replace("/");
         return;
       }
+
+      console.log(userSession);
 
       return userSession;
     };
@@ -86,6 +90,10 @@ export default function myTicketsPage() {
       clearTimeout(clearState);
     };
   }, [alertSwitch]);
+
+  if (loading) {
+    return <Loading />;
+  }
 
   return (
     <div className="flex gap-6 flex-col items-center justify-center">

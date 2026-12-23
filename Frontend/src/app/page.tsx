@@ -20,6 +20,7 @@ export default function Home() {
   const [alertSwitch, setAlertSwitch] = useState(true);
   const [isAlertVisible, setIsAlertVisible] = useState(false);
   const [whatsappVisible, setWhatsAppVisible] = useState(true);
+  const [loggedIn, setLoggedIn] = useState(false);
   const [gettingPaymentLink, setGettingPaymentLink] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [userData, setUserData] = useState<submittedUserdata>({
@@ -52,9 +53,7 @@ export default function Home() {
           userPhone: userData.phone,
         },
       );
-      const { data: session } = await authClient.getSession();
-
-      if (!session) {
+      if (!loggedIn) {
         window.location.replace("login?with_pending=true");
       } else {
         window.location.replace(response.data.url);
@@ -92,6 +91,17 @@ export default function Home() {
   }
 
   useEffect(() => {
+    const checkAuth = async () => {
+      const { data: session } = await authClient.getSession();
+      if (!session) {
+        setLoggedIn(false);
+      } else setLoggedIn(true);
+    };
+
+    checkAuth();
+  });
+
+  useEffect(() => {
     const exitTimer = setTimeout(() => {
       setIsLeaving(true);
     }, 5000);
@@ -113,16 +123,32 @@ export default function Home() {
 
   return (
     <>
-      <div className="w-full flex p-5 gap-5 bg-black">
-        <button
-          className="bg-white/50 p-3 rounded-md"
-          onClick={() => {
-            window.location.replace("/login");
-          }}
-        >
-          Login
-        </button>
-        <button className="bg-white/50 p-3 rounded-md">Registre-se</button>
+      <div className="w-full bg-black">
+        {loggedIn ? (
+          <div className="bg-white/20 w-full h-[50px] flex flex-row justify-between items-center p-7">
+            <button
+              onClick={async () => {
+                await authClient.signOut();
+                window.location.reload();
+              }}
+              className="text-black hover:text-white bg-white transition hover:bg-black p-2 rounded-sm"
+            >
+              Deslogar
+            </button>
+          </div>
+        ) : (
+          <div className="flex p-5 gap-5">
+            <button
+              className="bg-white/50 p-3 rounded-md"
+              onClick={() => {
+                window.location.replace("/login");
+              }}
+            >
+              Login
+            </button>
+            <button className="bg-white/50 p-3 rounded-md">Registre-se</button>
+          </div>
+        )}
       </div>
       <div className=" w-screen min-h-screen wrap">
         <div className="hero flex flex-col justify-center items-center">

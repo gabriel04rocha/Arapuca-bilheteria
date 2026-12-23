@@ -14,12 +14,12 @@ export const statement = {
 
 export const ac = createAccessControl(statement);
 
-export const client = ac.newRole({
-  project: ["read_tickets"],
+export const systemUser = ac.newRole({
+  project: ["read_guests"],
 });
 
 export const user = ac.newRole({
-  project: ["read_guests"],
+  project: ["read_tickets"],
 });
 
 export const admin = ac.newRole({
