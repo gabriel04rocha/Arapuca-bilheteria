@@ -18,7 +18,7 @@ export async function createPaymentLink(
         items: [
           {
             quantity: 1,
-            price: userData.ticketType == "masculino" ? 100 : 100,
+            price: userData.ticketType == "masculino" ? 6500 : 5000,
             description: `Ingresso Virada Grove ${userData.ticketType} - ${userData.ticketLote}`,
           },
         ],
