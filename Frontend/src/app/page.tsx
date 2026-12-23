@@ -6,8 +6,17 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { CONFIG } from "@/lib/config";
 import FormComponent from "./components/TicketInfoComponent";
 import axios from "axios";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { authClient } from "../lib/auth-client";
+import { User } from "better-auth";
 
 export type submittedUserdata = {
   name: string;
@@ -24,12 +33,12 @@ const TICKET_OPTIONS = {
   masculino: {
     tipo: "masculino",
     lote: "1º Lote",
-    preco: 65,
+    preco: 6500,
   },
   feminino: {
     tipo: "feminino",
     lote: "1º Lote",
-    preco: 50,
+    preco: 5000,
   },
 } as const;
 
@@ -38,7 +47,9 @@ export default function Home() {
   const [alertSwitch, setAlertSwitch] = useState(true);
   const [isAlertVisible, setIsAlertVisible] = useState(false);
   const [whatsappVisible, setWhatsAppVisible] = useState(true);
+  const [openDialog, setOpenDialog] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
+  const [user, setUser] = useState<User>();
   const [ticketOptionSelected, setTicketOptionSelected] = useState(false);
   const [gettingPaymentLink, setGettingPaymentLink] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
@@ -73,6 +84,15 @@ export default function Home() {
     setEditState(false);
   };
 
+  const handleEmailVerification = async () => {
+    const { data, error } = await authClient.emailOtp.sendVerificationOtp({
+      email: `${user?.email}`,
+      type: "email-verification",
+    });
+
+    window.location.replace("/verifique-o-email");
+  };
+
   const handleEditClick = () => {
     setUserData({ name: "", phone: "", email: "", cpf: "" });
     setEditState(true);
@@ -103,7 +123,7 @@ export default function Home() {
           // Dados do ingresso selecionado
           ticketType: ticketInfo.tipo,
           ticketLote: ticketInfo.lote,
-          ticketPrice: ticketInfo.preco * 100,
+          ticketPrice: ticketInfo.preco,
         },
       );
 
@@ -148,6 +168,11 @@ export default function Home() {
     const checkAuth = async () => {
       const { data: session } = await authClient.getSession();
       setLoggedIn(Boolean(session));
+      setUser(session?.user);
+
+      if (!session?.user.emailVerified) {
+        setOpenDialog(true);
+      }
     };
 
     checkAuth();
@@ -219,7 +244,7 @@ export default function Home() {
               <img
                 src="/logo.webp"
                 alt="Arapuca"
-                className="logomarca m-0 p-0"
+                className="logomarca m-0 p-0 pointer-events-none"
               />
             </div>
 
@@ -267,7 +292,7 @@ export default function Home() {
                   </div>
                   <div className="p-2 bg-gray-200 rounded-sm flex flex-row justify-between items-center">
                     <p className="text-[30px] text-black">
-                      R${TICKET_OPTIONS.masculino.preco},00
+                      R${TICKET_OPTIONS.masculino.preco / 100},00
                     </p>
                     <input
                       type="radio"
@@ -291,7 +316,7 @@ export default function Home() {
                   </div>
                   <div className="p-2 bg-gray-200 rounded-sm flex flex-row justify-between items-center">
                     <p className="text-[30px] text-black">
-                      R${TICKET_OPTIONS.feminino.preco},00
+                      R${TICKET_OPTIONS.feminino.preco / 100},00
                     </p>
                     <input
                       type="radio"
@@ -322,6 +347,20 @@ export default function Home() {
               Próximo
             </button>
           </form>
+
+          <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle className="text-[150%]">
+                  Valide seu e-mail
+                </DialogTitle>
+                <DialogDescription>
+                  Valide seu e-mail para visualizar seus ingressos.
+                </DialogDescription>
+              </DialogHeader>
+              <button onClick={handleEmailVerification}>Enviar código</button>
+            </DialogContent>
+          </Dialog>
 
           {ticketOptionSelected && (
             <div>

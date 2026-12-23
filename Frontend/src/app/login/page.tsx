@@ -72,6 +72,14 @@ export default function loginPage() {
     let params = new URLSearchParams(document.location.search);
 
     if (params.get("with_pending")) {
+      if (!data?.user.emailVerified) {
+        const { data, error } = await authClient.emailOtp.sendVerificationOtp({
+          email: formData.email,
+          type: "email-verification",
+        });
+
+        window.location.replace("/verifique-o-email?with_pending=true");
+      }
       try {
         const response = await axios.get(
           `${process.env.NEXT_PUBLIC_API_URL}/pagamento-pendente`,
@@ -113,6 +121,7 @@ export default function loginPage() {
   });
   return (
     <div className="w-full min-h-screen flex flex-row justify-center items-end bg-gray">
+      <div></div>
       <div className="w-[50%] min-h-screen justify-center items-center p-20 hidden md:flex">
         <img src="/logo.png" alt="Arapuca" />
       </div>
