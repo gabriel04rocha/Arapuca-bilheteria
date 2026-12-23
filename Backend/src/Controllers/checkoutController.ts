@@ -107,8 +107,6 @@ export const returnPaymentLink = async (
     headers: fromNodeHeaders(request.headers),
   });
 
-  console.log(userSession?.user);
-
   try {
     if (!userSession?.user) {
       throw new AppError({

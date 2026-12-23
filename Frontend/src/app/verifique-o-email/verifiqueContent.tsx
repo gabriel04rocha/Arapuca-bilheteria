@@ -32,25 +32,51 @@ export default function VerifiqueContent() {
     formState: { errors },
   } = useForm<Inputs>();
 
+  const [serverError, setServerError] = useState<string | null>(null);
+
   const onSubmit: SubmitHandler<Inputs> = async (formData) => {
-    const { data, error } = await authClient.emailOtp.verifyEmail({
-      email: `${userEmail}`,
-      otp: formData.otpCode,
-    });
+    setServerError(null);
+    setIsSubmitting(true);
 
-    if (data?.status) {
-      if (new URLSearchParams(document.location.search).get("with_pending")) {
-        const response = await axios.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/pagamento-pendente`,
-          {
-            withCredentials: true,
-          },
-        );
+    try {
+      const { data, error } = await authClient.emailOtp.verifyEmail({
+        email: String(userEmail ?? ""),
+        otp: formData.otpCode,
+      });
 
-        window.location.replace(response.data.paymentLink);
+      if (error || !data?.status) {
+        setServerError(error?.message ?? "Código inválido ou expirado.");
         return;
       }
+
+      const withPending = params.get("with_pending") === "true";
+
+      if (withPending) {
+        try {
+          const response = await axios.get(
+            `${process.env.NEXT_PUBLIC_API_URL}/pagamento-pendente`,
+            { withCredentials: true },
+          );
+
+          if (response.data?.paymentLink) {
+            window.location.replace(response.data.paymentLink);
+            return;
+          }
+        } catch (pendingErr) {
+          console.error("Erro ao buscar pagamento pendente:", pendingErr);
+          // Se não achou pedido pendente ou sessão não foi enviada no mobile,
+          // ainda manda para a home em vez de travar o usuário.
+          window.location.replace("/");
+          return;
+        }
+      }
+
       window.location.replace("/");
+    } catch (err) {
+      console.error("Erro ao verificar OTP:", err);
+      setServerError("Erro ao verificar o código. Tente novamente.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
