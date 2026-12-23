@@ -17,6 +17,7 @@ type Inputs = {
 export default function loginPage() {
   const [alertSwitch, setAlertSwitch] = useState(false);
   const [isAlertVisible, setIsAlertVisible] = useState(false);
+  const [registerUrl, setRegisterUrl] = useState("");
   const [errorMessage, setErrorMessage] = useState<String | undefined>("");
   const [isLeaving, setIsLeaving] = useState(false);
 
@@ -104,6 +105,12 @@ export default function loginPage() {
 
     window.location.replace("/");
   };
+
+  useEffect(() => {
+    new URLSearchParams(document.location.search).get("with_pending")
+      ? setRegisterUrl("/registrar?with_pending=true")
+      : setRegisterUrl("/registrar");
+  });
   return (
     <div className="w-full min-h-screen flex flex-row justify-center items-end bg-gray">
       <div className="w-[50%] min-h-screen justify-center items-center p-20 hidden md:flex">
@@ -152,11 +159,7 @@ export default function loginPage() {
           <Button type="submit" className="text-[17px] p-5">
             Enviar
           </Button>
-          <a
-            href={`/registrar${new URLSearchParams(document.location.search).get("with_pending") ? "?with_pending=true" : ""}`}
-          >
-            Ainda não tem cadastro?
-          </a>
+          <a href={registerUrl}>Ainda não tem cadastro?</a>
         </form>
         <div className="w-full flex justify-center md:hidden">
           <img src="/logo.png" alt="Arapuca" className="w-[20%]" />
