@@ -20,7 +20,6 @@ export const env = {
   senderEmailAddress: required("SENDER_EMAIL_ADDRESS"),
   betterAuthUrl: required("BETTER_AUTH_URL"),
   port: Number(process.env.PORT) || 4000,
-  ticketPriceCents: Number(required("TICKET_PRICE_CENTS")),
   apiBaseUrl: required("API_BASE_URL"),
   trustedOrigins: required("TRUSTED_ORIGINS")
     .split(",")

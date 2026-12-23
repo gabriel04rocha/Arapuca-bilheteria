@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { CONFIG } from "@/lib/config";
 import FormComponent from "./components/TicketInfoComponent";
@@ -15,12 +16,30 @@ export type submittedUserdata = {
   cpf: string;
 };
 
+type TicketFormValues = {
+  ticketType: "masculino" | "feminino";
+};
+
+const TICKET_OPTIONS = {
+  masculino: {
+    tipo: "masculino",
+    lote: "1º Lote",
+    preco: 65,
+  },
+  feminino: {
+    tipo: "feminino",
+    lote: "1º Lote",
+    preco: 50,
+  },
+} as const;
+
 export default function Home() {
   const [isLeaving, setIsLeaving] = useState(false);
   const [alertSwitch, setAlertSwitch] = useState(true);
   const [isAlertVisible, setIsAlertVisible] = useState(false);
   const [whatsappVisible, setWhatsAppVisible] = useState(true);
   const [loggedIn, setLoggedIn] = useState(false);
+  const [ticketOptionSelected, setTicketOptionSelected] = useState(false);
   const [gettingPaymentLink, setGettingPaymentLink] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [userData, setUserData] = useState<submittedUserdata>({
@@ -30,6 +49,24 @@ export default function Home() {
     cpf: "",
   });
   const [editState, setEditState] = useState(true);
+
+  const {
+    register,
+    trigger,
+    watch,
+    formState: { errors },
+  } = useForm<TicketFormValues>({
+    defaultValues: { ticketType: undefined },
+  });
+
+  const selectedTicket = watch("ticketType");
+
+  const handleNextTicket = async () => {
+    const isValid = await trigger("ticketType");
+    if (!isValid) return;
+
+    setTicketOptionSelected(true);
+  };
 
   const handleFormSubmit = (data: submittedUserdata) => {
     setUserData(data);
@@ -42,26 +79,43 @@ export default function Home() {
   };
 
   async function handleEfetuarPagamento() {
+    if (!selectedTicket) {
+      setAlertSwitch((prev) => !prev);
+      setIsAlertVisible(true);
+      setAlertMessage("Selecione um tipo de ingresso antes de continuar.");
+      return;
+    }
+
     try {
       setGettingPaymentLink(true);
+
+      const ticketInfo = TICKET_OPTIONS[selectedTicket];
+
       const response = await axios.post(
         `${process.env.NEXT_PUBLIC_API_URL}/pagamento`,
         {
+          // Dados do formulário
           userName: userData.name,
           userEmail: userData.email.trim().toLowerCase(),
           userCPF: userData.cpf.replace(/\D/g, ""),
           userPhone: userData.phone,
+
+          // Dados do ingresso selecionado
+          ticketType: ticketInfo.tipo,
+          ticketLote: ticketInfo.lote,
+          ticketPrice: ticketInfo.preco,
         },
       );
+
       if (!loggedIn) {
-        window.location.replace("login?with_pending=true");
+        window.location.replace("/login?with_pending=true");
       } else {
         window.location.replace(response.data.url);
       }
     } catch (error) {
       if (axios.isAxiosError(error)) {
         if (error.response?.status === 409) {
-          setAlertSwitch(!alertSwitch);
+          setAlertSwitch((prev) => !prev);
           setIsAlertVisible(true);
           setGettingPaymentLink(false);
           setAlertMessage(
@@ -74,14 +128,14 @@ export default function Home() {
           error.response?.status === 500 &&
           error.response.data.name === "PAYMENT_LINK_CREATION_FAILED"
         ) {
-          setAlertSwitch(!alertSwitch);
+          setAlertSwitch((prev) => !prev);
           setIsAlertVisible(true);
           setGettingPaymentLink(false);
           setAlertMessage("Falha ao criar o link de pagamento.");
           return;
         }
 
-        alertSwitch ? setAlertSwitch(false) : setAlertSwitch(true);
+        setAlertSwitch((prev) => !prev);
         setIsAlertVisible(true);
         setGettingPaymentLink(false);
         setAlertMessage("Erro interno do servidor.");
@@ -93,15 +147,15 @@ export default function Home() {
   useEffect(() => {
     const checkAuth = async () => {
       const { data: session } = await authClient.getSession();
-      if (!session) {
-        setLoggedIn(false);
-      } else setLoggedIn(true);
+      setLoggedIn(Boolean(session));
     };
 
     checkAuth();
-  });
+  }, []);
 
   useEffect(() => {
+    if (!isAlertVisible) return;
+
     const exitTimer = setTimeout(() => {
       setIsLeaving(true);
     }, 5000);
@@ -119,7 +173,7 @@ export default function Home() {
       clearTimeout(removeTimer);
       clearTimeout(clearState);
     };
-  }, [alertSwitch]);
+  }, [alertSwitch, isAlertVisible]);
 
   return (
     <>
@@ -157,31 +211,10 @@ export default function Home() {
           </div>
         )}
       </div>
-      <div className=" w-screen min-h-screen wrap">
+
+      <div className="w-screen min-h-screen wrap">
         <div className="hero flex flex-col justify-center items-center">
           <img src="/Arapuca desande.png" alt="Arapuca" className="logomarca" />
-        </div>
-
-        <div>
-          <img
-            src="/shape.png"
-            alt=""
-            className="absolute opacity-25 top-[50%] right-[50%] md:left-[50%]"
-          />
-        </div>
-        <div>
-          <img
-            src="/shape.png"
-            alt=""
-            className="absolute opacity-25 top-[0%] md:top-[-30%] left-[30%] md:left-[60%] rotate-80"
-          />
-        </div>
-        <div>
-          <img
-            src="/shape.png"
-            alt=""
-            className="absolute opacity-25 top-[80%] md:top-[20%] left-[50%] md:left-[-50%] rotate-30"
-          />
         </div>
 
         <div className="stats gap-0 md:gap-10">
@@ -208,105 +241,194 @@ export default function Home() {
             </div>
           </div>
         </div>
+
         <div className="flex flex-col gap-0">
-          <section className="step flex flex-col gap-10 justify-center items-center">
-            <div className="border relative flex flex-col justify-center items-center gap-5 pt-6 pb-3 rounded-lg w-[100%] md:w-[50%] ">
-              <img
-                src="element-1.png"
-                className={`absolute w-[50px] bottom-[50%] right-[87%] md:right-[94%] rotate-[60deg]`}
-              />
-              <img
-                src="element-2.png"
-                className={`absolute top-[65%] left-[90%] md:left-[96%] w-[50px] rotate-[60deg]`}
-              />
+          <form className="flex flex-col gap-3">
+            <div className="flex flex-col md:flex-row w-full gap-3">
+              <label htmlFor="masculino" className="w-full md:w-1/2">
+                <div className="border p-3 w-full rounded-md">
+                  <div>
+                    <p>{TICKET_OPTIONS.masculino.lote}</p>
+                    <p className="text-[20px]">Masculino</p>
+                  </div>
+                  <div className="p-2 bg-white/20 rounded-sm flex flex-row justify-between items-center">
+                    <p className="text-[30px]">
+                      R${TICKET_OPTIONS.masculino.preco},00
+                    </p>
+                    <input
+                      type="radio"
+                      value="masculino"
+                      className="w-[30px]"
+                      id="masculino"
+                      {...register("ticketType", {
+                        required:
+                          "Selecione um tipo de ingresso antes de continuar.",
+                      })}
+                    />
+                  </div>
+                </div>
+              </label>
 
-              <h2 className="step-title font-archivo">Dados</h2>
-              <p className="font-archivo font-extralight text-center leading-5">
-                Cadastre seus dados abaixo para futura <br />
-                confirmação do seu ingresso.
+              <label htmlFor="feminino" className="w-full md:w-1/2">
+                <div className="border p-3 w-full rounded-md">
+                  <div>
+                    <p>{TICKET_OPTIONS.feminino.lote}</p>
+                    <p className="text-[20px]">Feminino</p>
+                  </div>
+                  <div className="p-2 bg-white/20 rounded-sm flex flex-row justify-between items-center">
+                    <p className="text-[30px]">
+                      R${TICKET_OPTIONS.feminino.preco},00
+                    </p>
+                    <input
+                      type="radio"
+                      value="feminino"
+                      className="w-[30px]"
+                      id="feminino"
+                      {...register("ticketType", {
+                        required:
+                          "Selecione um tipo de ingresso antes de continuar.",
+                      })}
+                    />
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            {errors.ticketType && (
+              <p className="text-sm text-red-400">
+                {errors.ticketType.message}
               </p>
-            </div>
-            <div className="flex flex-col gap-3 w-[100%]">
-              {userData.cpf && !editState && (
-                <div className="border p-5 rounded-lg flex flex-row justify-between">
-                  <div className="flex flex-col gap-2">
-                    <h1 className="text-[25px]">Informações salvas:</h1>
-                    <div>
-                      <p>Nome: {userData.name}</p>
-                      <p>E-mail: {userData.email}</p>
-                      <p>Telefone: {userData.phone}</p>
-                      <p>CPF: {userData.cpf}</p>
-                    </div>
-                  </div>
-                  <svg
-                    onClick={handleEditClick}
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    fill="currentColor"
-                    className="bi bi-pencil-fill"
-                    viewBox="0 0 16 16"
-                  >
-                    <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.5.5 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11z" />
-                  </svg>
-                </div>
-              )}
-              {editState && (
-                <div className="">
-                  <FormComponent submitToParent={handleFormSubmit} />
-                </div>
-              )}
-            </div>
-          </section>
+            )}
 
-          {!editState && (
-            <section className="flex flex-col justify-center items-center gap-5">
-              <div className="flex flex-col text-center border pl-7 pr-7 pt-7 pb-3 gap-5 rounded-lg">
-                <h2 className="step-title font-archivo">Pagamento</h2>
-                <p className=" font-archivo font-extralight">
-                  Clique no botão abaixo para efetuar o pagamento do ingresso.
-                </p>
-              </div>
-              <div className="flex flex-col justify-center items-center gap-3">
-                <button
-                  className="action rounded-lg w-[100%] z-9999"
-                  onClick={handleEfetuarPagamento}
-                  disabled={gettingPaymentLink}
-                >
-                  Efetuar pagamento
-                </button>
-                {gettingPaymentLink && (
-                  <div className="">
-                    <img src="/loading-icon.gif" width="30px" />
+            <button
+              type="button"
+              className="action rounded-lg w-fit z-9999"
+              onClick={handleNextTicket}
+            >
+              Próximo
+            </button>
+          </form>
+
+          {ticketOptionSelected && (
+            <div>
+              <section className="step flex flex-col gap-10 justify-center items-center">
+                <div className="border relative flex flex-col justify-center items-center gap-5 pt-6 pb-3 rounded-lg w-[100%] md:w-[50%]">
+                  <img
+                    src="element-1.png"
+                    className="absolute w-[50px] bottom-[50%] right-[87%] md:right-[94%] rotate-[60deg]"
+                    alt=""
+                  />
+                  <img
+                    src="element-2.png"
+                    className="absolute top-[65%] left-[90%] md:left-[96%] w-[50px] rotate-[60deg]"
+                    alt=""
+                  />
+
+                  <h2 className="step-title font-archivo">Dados</h2>
+                  <p className="font-archivo font-extralight text-center leading-5">
+                    Cadastre seus dados abaixo para futura <br />
+                    confirmação do seu ingresso.
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-3 w-[100%]">
+                  {userData.cpf && !editState && (
+                    <div className="border p-5 rounded-lg flex flex-row justify-between">
+                      <div className="flex flex-col gap-2">
+                        <h1 className="text-[25px]">Informações salvas:</h1>
+                        <div>
+                          <p>
+                            Ingresso: {TICKET_OPTIONS[selectedTicket].lote} -{" "}
+                            {TICKET_OPTIONS[selectedTicket].tipo} (R$
+                            {TICKET_OPTIONS[selectedTicket].preco},00)
+                          </p>
+                          <p>Nome: {userData.name}</p>
+                          <p>E-mail: {userData.email}</p>
+                          <p>Telefone: {userData.phone}</p>
+                          <p>CPF: {userData.cpf}</p>
+                        </div>
+                      </div>
+                      <svg
+                        onClick={handleEditClick}
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        fill="currentColor"
+                        className="bi bi-pencil-fill cursor-pointer"
+                        viewBox="0 0 16 16"
+                      >
+                        <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.5.5 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11z" />
+                      </svg>
+                    </div>
+                  )}
+
+                  {editState && (
+                    <div>
+                      <FormComponent submitToParent={handleFormSubmit} />
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              {!editState && (
+                <section className="flex flex-col justify-center items-center gap-5">
+                  <div className="flex flex-col text-center border pl-7 pr-7 pt-7 pb-3 gap-5 rounded-lg">
+                    <h2 className="step-title font-archivo">Pagamento</h2>
+                    <p className="font-archivo font-extralight">
+                      Clique no botão abaixo para efetuar o pagamento do
+                      ingresso.
+                    </p>
                   </div>
-                )}
-              </div>
-            </section>
+                  <div className="flex flex-col justify-center items-center gap-3">
+                    <button
+                      type="button"
+                      className="action rounded-lg w-[100%] z-9999"
+                      onClick={handleEfetuarPagamento}
+                      disabled={gettingPaymentLink}
+                    >
+                      Efetuar pagamento
+                    </button>
+                    {gettingPaymentLink && (
+                      <div>
+                        <img
+                          src="/loading-icon.gif"
+                          width="30px"
+                          alt="Carregando"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </section>
+              )}
+            </div>
           )}
+
           {isAlertVisible && (
             <Alert
               className={`
-        transition-all ease-in-out duration-300 fixed bottom-[10%] left-[25%] md:left-[70%]
-        ${!isLeaving ? " animate-in fade-in slide-in-from-right-2" : ""}
-        ${isLeaving ? " animate-out fade-out slide-out-to-top2" : ""}
-        `}
+                transition-all ease-in-out duration-300 fixed bottom-[10%] left-[25%] md:left-[70%]
+                ${!isLeaving ? "animate-in fade-in slide-in-from-right-2" : ""}
+                ${isLeaving ? "animate-out fade-out slide-out-to-top2" : ""}
+              `}
             >
               <AlertTitle>Erro!</AlertTitle>
               <AlertDescription>{alertMessage}</AlertDescription>
             </Alert>
           )}
+
           <div className="flex flex-col gap-3 mt-5">
             <div className="w-full flex flex-row justify-center items-center">
               <div className="flex flex-row justify-center items-center w-[30%] md:w-[5%] gap-2">
                 <img
                   src="/whatsapp2.png"
                   alt="WhatsApp"
-                  className="min-w-0 flex-1 object-contain"
-                  onClick={() => setWhatsAppVisible(!whatsappVisible)}
+                  className="min-w-0 flex-1 object-contain cursor-pointer"
+                  onClick={() => setWhatsAppVisible((prev) => !prev)}
                 />
                 <a
                   href="https://www.instagram.com/ar4puca"
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="min-w-0 flex-1 object-contain"
                 >
                   <img src="/instagram.png" alt="Instagram" />
@@ -315,7 +437,11 @@ export default function Home() {
             </div>
             <div className="flex justify-center items-center">
               <div
-                className={`flex flex-col gap-2  w-[60%] md:w-[15%] transition-all ease-in-out duration-300 ${whatsappVisible ? "opacity-0 invisible" : "opacity-100 visible"}`}
+                className={`flex flex-col gap-2 w-[60%] md:w-[15%] transition-all ease-in-out duration-300 ${
+                  whatsappVisible
+                    ? "opacity-0 invisible"
+                    : "opacity-100 visible"
+                }`}
               >
                 <Button className="text-left">
                   <a

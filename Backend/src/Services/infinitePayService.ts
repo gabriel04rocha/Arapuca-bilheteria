@@ -18,8 +18,8 @@ export async function createPaymentLink(
         items: [
           {
             quantity: 1,
-            price: env.ticketPriceCents,
-            description: "Ingresso Arapuca",
+            price: userData.ticketType == "masculino" ? 6500 : 5000,
+            description: `Ingresso Virada Grove ${userData.ticketType} - ${userData.ticketLote}`,
           },
         ],
         redirect_url: "https://ar4puca.com.br/obrigado",

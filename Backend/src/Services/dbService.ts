@@ -6,6 +6,7 @@ import { AppError } from "../errors/AppError.js";
 import { DbError } from "../errors/DbError.js";
 import crypto from "node:crypto";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
+import { Invoice } from "@prisma/client";
 
 export const createInvoice = async (
   payloadData: userReceivedInfo,
@@ -16,7 +17,7 @@ export const createInvoice = async (
   try {
     await fastify.prisma.invoice.create({
       data: {
-        price: env.ticketPriceCents,
+        price: payloadData.ticketPrice,
         user_id: userId,
         order_nsu: orderNsu,
         payment_url: paymentLink,
@@ -230,6 +231,18 @@ export const getinvoiceByUserEmail = async (userEmail: string) => {
   }
 
   return pendingInvoice;
+};
+
+export const cancelPendingInvoices = async (customerEmail: string) => {
+  const cancelledInvoice = await fastify.prisma.invoice.updateMany({
+    where: {
+      payment_status: "PENDING",
+      customer_email: customerEmail,
+    },
+    data: {
+      payment_status: "CANCELLED",
+    },
+  });
 };
 
 export const updateInvoice = async (userId: string, invoiceId: string) => {

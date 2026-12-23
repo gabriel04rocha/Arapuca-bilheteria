@@ -85,7 +85,7 @@ export async function sendVerificationEmail(userEmail: string, otp: string) {
         seu código de verificação é:
       </p>
 
-      <p style="font-size: 30px; margin: 0; margin-bottom: 10px; padding: 0; letter-spacing: 7px">718212</p>
+      <p style="font-size: 30px; margin: 0; margin-bottom: 10px; padding: 0; letter-spacing: 7px">${otp}</p>
 
       <p style="margin: 0; margin-bottom: 10px;">Use este código para concluir o seu acesso.</p>
       <p style="margin: 0; margin-bottom: 10px;font-size: 10px; color: gray;">ele expira em 10 minutos.</p>

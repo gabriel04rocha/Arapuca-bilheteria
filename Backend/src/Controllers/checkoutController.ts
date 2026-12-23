@@ -1,4 +1,5 @@
 import {
+  cancelPendingInvoices,
   confirmInvoicePayment,
   createInvoice,
   getinvoiceByUserEmail,
@@ -45,6 +46,8 @@ export const getPaymentLink = async (
 
     const orderNsu = crypto.randomUUID();
     const paymentLink = await createPaymentLink(request.body, orderNsu);
+
+    await cancelPendingInvoices(request.body.userEmail);
 
     if (paymentLink.url.startsWith("https://")) {
       await createInvoice(request.body, orderNsu, paymentLink.url, userId);

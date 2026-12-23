@@ -3,6 +3,9 @@ export type userReceivedInfo = {
   userEmail: string;
   userCPF: string;
   userPhone: string;
+  ticketType: string;
+  ticketLote: string;
+  ticketPrice: number;
 };
 
 export type userSignupInfo = {
