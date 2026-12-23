@@ -39,7 +39,7 @@ enum PaymentStatus {
 
 model Ticket {
   id                 String       @id @default(cuid())
-  user_id            String       @unique
+  user_id            String       
   confirmation_id    String       @unique
   customer_cpf       String       @unique
   invoice_id         String       @unique
@@ -61,7 +61,7 @@ model User {
   email         String
   role          String?
   banned        Boolean?
-  ticket        Ticket?
+  ticket        Ticket[]
   invoice       Invoice[]
   banReason     String?
   banExpires    DateTime?
