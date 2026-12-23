@@ -75,10 +75,10 @@ await fastify.register(async (fastify) => {
   await fastify.register(protectedCheckoutRoutes);
 });
 
+await fastify.register(dbRoutes);
+
 await fastify.register(async (fastify) => {
   fastify.addHook("preHandler", requireAuth());
-
-  await fastify.register(dbRoutes);
 
   await fastify.register(async () => {
     fastify.addHook("preHandler", requireRole(["admin"]));
