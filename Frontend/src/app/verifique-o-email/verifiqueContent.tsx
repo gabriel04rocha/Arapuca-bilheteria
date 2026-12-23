@@ -66,12 +66,12 @@ export default function VerifiqueContent() {
           console.error("Erro ao buscar pagamento pendente:", pendingErr);
           // Se não achou pedido pendente ou sessão não foi enviada no mobile,
           // ainda manda para a home em vez de travar o usuário.
-          // window.location.replace("/");
+          window.location.replace("/");
           return;
         }
       }
 
-      // window.location.replace("/");
+      window.location.replace("/");
     } catch (err) {
       console.error("Erro ao verificar OTP:", err);
       setServerError("Erro ao verificar o código. Tente novamente.");
