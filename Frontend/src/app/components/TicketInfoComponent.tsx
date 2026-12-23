@@ -124,7 +124,7 @@ const FormComponent = ({ submitToParent }: formComponentProps) => {
                   {...register("name", {
                     required: "Este campo é necessário.",
                   })}
-                  className="p-6 md:p-3"
+                  className="p-6 md:p-3 bg-white text-black"
                   placeholder="Seu nome"
                 />
                 {errors.name && <span>{errors.name.message}</span>}
@@ -140,7 +140,7 @@ const FormComponent = ({ submitToParent }: formComponentProps) => {
                       message: "Insira um e-mail válido.",
                     },
                   })}
-                  className="p-6 md:p-3"
+                  className="p-6 md:p-3 bg-white text-black"
                   placeholder="Seu email"
                 />
                 {errors.email && <span>{errors.email.message}</span>}
@@ -153,7 +153,7 @@ const FormComponent = ({ submitToParent }: formComponentProps) => {
                   type="text"
                   id="cpf"
                   placeholder="Seu CPF"
-                  className="p-6 md:p-3"
+                  className="p-6 md:p-3 bg-white text-black"
                   {...cpfReg}
                   onChange={(e) => {
                     handleChangeCpf(e);
@@ -169,7 +169,7 @@ const FormComponent = ({ submitToParent }: formComponentProps) => {
                   type="text"
                   id="phone"
                   placeholder="Seu Telefone"
-                  className="p-6 md:p-3"
+                  className="p-6 md:p-3 bg-white text-black"
                   {...phoneReg}
                   onChange={(e) => {
                     handleChangePhoneNumber(e);

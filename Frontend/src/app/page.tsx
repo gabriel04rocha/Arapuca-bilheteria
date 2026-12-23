@@ -179,7 +179,7 @@ export default function Home() {
     <>
       <div className="w-full">
         {loggedIn ? (
-          <div className="bg-white/20 w-full h-[50px] flex flex-row justify-between items-center pl-4 pr-4">
+          <div className="bg-white text-black w-full h-[50px] flex flex-row justify-between items-center pl-4 pr-4">
             <button
               onClick={async () => {
                 await authClient.signOut();
@@ -193,7 +193,7 @@ export default function Home() {
         ) : (
           <div className="flex p-5 justify-end gap-5">
             <button
-              className="border pl-3 pr-3 rounded-md"
+              className="bg-white text-black pl-3 pr-3 rounded-md"
               onClick={() => {
                 window.location.replace("/login");
               }}
@@ -201,7 +201,7 @@ export default function Home() {
               Login
             </button>
             <button
-              className="border p-2 pl-3 pr-3 rounded-md"
+              className="bg-white text-black p-2 pl-3 pr-3 rounded-md"
               onClick={() => {
                 window.location.replace("/registrar");
               }}
@@ -214,20 +214,30 @@ export default function Home() {
 
       <div className="w-screen min-h-screen wrap flex gap-15 flex-col">
         <div>
-          <div className="hero flex flex-col justify-center items-center">
-            <img src="/logo.png" alt="Arapuca" className="logomarca" />
+          <div className="flex flex-col justify-center items-center">
+            <div className="hero flex flex-col justify-center items-center m-0 p-0">
+              <img
+                src="/logo.webp"
+                alt="Arapuca"
+                className="logomarca m-0 p-0"
+              />
+            </div>
+
+            <h1 className="text-white mb-10 text-[300%] md:text-[500%] font-black">
+              VIRADA GROVE
+            </h1>
           </div>
 
-          <div className="stats gap-0 md:gap-10 flex flex-row justify-around items-center w-full">
-            <div className="slice flex flex-col justify-center items-center text-center relative">
-              <div className=" text-[200%] text-white-600">Data</div>
-              <div className="font-hanson text-[195%] md:text-[300%] leading-8 md:leading-10">
+          <div className="stats gap-5 md:gap-10 flex flex-col md:flex-row justify-center items-center w-full">
+            <div className="border rounded-md p-5 flex flex-col justify-center items-center text-center relative max-w-[360px]">
+              <div className=" text-[200%] text-white">Data</div>
+              <div className="font-hanson text-[195%] md:text-[300%] text-white leading-8 md:leading-10">
                 {CONFIG.evento.data}
                 <br />
                 {CONFIG.evento.horario}
               </div>
             </div>
-            <div className="slice flex flex-col justify-center items-center text-center">
+            <div className="slice flex flex-col justify-center items-center text-center max-w-[360px] border rounded-md p-5">
               <div className=" text-[200%] text-white-600">Local</div>
               <div className="font-hanson text-[145%] md:text-[235%] leading-5 md:leading-10">
                 {CONFIG.evento.local}
@@ -248,13 +258,15 @@ export default function Home() {
           <form className="flex flex-col gap-3">
             <div className="flex flex-col md:flex-row w-full gap-3">
               <label htmlFor="masculino" className="w-full md:w-1/2">
-                <div className="border p-3 w-full rounded-md">
+                <div className="p-3 w-full rounded-md bg-white">
                   <div>
-                    <p>{TICKET_OPTIONS.masculino.lote}</p>
-                    <p className="text-[20px]">Masculino</p>
+                    <p className="text-black">
+                      {TICKET_OPTIONS.masculino.lote}
+                    </p>
+                    <p className="text-[20px] text-black">Masculino</p>
                   </div>
-                  <div className="p-2 bg-white/20 rounded-sm flex flex-row justify-between items-center">
-                    <p className="text-[30px]">
+                  <div className="p-2 bg-gray-200 rounded-sm flex flex-row justify-between items-center">
+                    <p className="text-[30px] text-black">
                       R${TICKET_OPTIONS.masculino.preco},00
                     </p>
                     <input
@@ -272,13 +284,13 @@ export default function Home() {
               </label>
 
               <label htmlFor="feminino" className="w-full md:w-1/2">
-                <div className="border p-3 w-full rounded-md">
+                <div className="bg-white p-3 w-full rounded-md">
                   <div>
-                    <p>{TICKET_OPTIONS.feminino.lote}</p>
-                    <p className="text-[20px]">Feminino</p>
+                    <p className="text-black">{TICKET_OPTIONS.feminino.lote}</p>
+                    <p className="text-[20px] text-black">Feminino</p>
                   </div>
-                  <div className="p-2 bg-white/20 rounded-sm flex flex-row justify-between items-center">
-                    <p className="text-[30px]">
+                  <div className="p-2 bg-gray-200 rounded-sm flex flex-row justify-between items-center">
+                    <p className="text-[30px] text-black">
                       R${TICKET_OPTIONS.feminino.preco},00
                     </p>
                     <input
@@ -315,17 +327,6 @@ export default function Home() {
             <div>
               <section className="step flex flex-col gap-10 justify-center items-center">
                 <div className="border relative flex flex-col justify-center items-center gap-5 pt-6 pb-3 rounded-lg w-[100%] md:w-[50%]">
-                  {/* <img
-                    src="element-1.png"
-                    className="absolute w-[50px] bottom-[50%] right-[87%] md:right-[94%] rotate-[60deg]"
-                    alt=""
-                  />
-                  <img
-                    src="element-2.png"
-                    className="absolute top-[65%] left-[90%] md:left-[96%] w-[50px] rotate-[60deg]"
-                    alt=""
-                  /> */}
-
                   <h2 className="step-title font-archivo">Dados</h2>
                   <p className="font-archivo font-extralight text-center leading-5">
                     Cadastre seus dados abaixo para futura <br />
@@ -335,19 +336,23 @@ export default function Home() {
 
                 <div className="flex flex-col gap-3 w-[100%]">
                   {userData.cpf && !editState && (
-                    <div className="border p-5 rounded-lg flex flex-row justify-between">
+                    <div className="bg-white p-5 rounded-lg flex flex-row justify-between">
                       <div className="flex flex-col gap-2">
-                        <h1 className="text-[25px]">Informações salvas:</h1>
+                        <h1 className="text-[25px] text-black">
+                          Informações salvas:
+                        </h1>
                         <div>
-                          <p>
+                          <p className="text-black">
                             Ingresso: {TICKET_OPTIONS[selectedTicket].lote} -{" "}
                             {TICKET_OPTIONS[selectedTicket].tipo} (R$
                             {TICKET_OPTIONS[selectedTicket].preco},00)
                           </p>
-                          <p>Nome: {userData.name}</p>
-                          <p>E-mail: {userData.email}</p>
-                          <p>Telefone: {userData.phone}</p>
-                          <p>CPF: {userData.cpf}</p>
+                          <p className="text-black">Nome: {userData.name}</p>
+                          <p className="text-black">E-mail: {userData.email}</p>
+                          <p className="text-black">
+                            Telefone: {userData.phone}
+                          </p>
+                          <p className="text-black">CPF: {userData.cpf}</p>
                         </div>
                       </div>
                       <svg
@@ -355,7 +360,7 @@ export default function Home() {
                         xmlns="http://www.w3.org/2000/svg"
                         width="16"
                         height="16"
-                        fill="currentColor"
+                        fill="black"
                         className="bi bi-pencil-fill cursor-pointer"
                         viewBox="0 0 16 16"
                       >
