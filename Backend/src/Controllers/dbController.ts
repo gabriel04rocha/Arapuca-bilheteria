@@ -43,7 +43,6 @@ export const getDbTicketsByPaymentStatus = async (
     const ticketsToSend = tickets.map(
       ({ id, confirmation_id, invoice, ticket_status }) => ({
         id: id,
-        confirmationId: confirmation_id,
         email: invoice.customer_email,
         name: invoice.customer_name,
         phone: invoice.customer_phone_number,

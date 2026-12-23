@@ -18,8 +18,8 @@ export async function createPaymentLink(
         items: [
           {
             quantity: 1,
-            price: userData.ticketType == "masculino" ? 6500 : 5000,
-            description: `Ingresso Virada Grove ${userData.ticketType} - ${userData.ticketLote}`,
+            price: userData.ticketType == "masculino" ? 6500 : 5000, // {{VERIFICAR}} Buscar das opções cadastradas no banco de dados ao invés de confiar no front
+            description: `Ingresso Virada Grove ${userData.ticketType} - ${userData.ticketLote}`, // {{VERIFICAR}} Buscar das opções cadastradas no banco de dados ao invés de confiar no front
           },
         ],
         redirect_url: "https://grove.ar4puca.com.br/obrigado",

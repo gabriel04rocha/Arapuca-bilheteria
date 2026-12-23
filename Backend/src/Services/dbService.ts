@@ -15,7 +15,7 @@ export const createInvoice = async (
   try {
     await fastify.prisma.invoice.create({
       data: {
-        price: payloadData.ticketPrice,
+        price: payloadData.ticketPrice, // Confia no frontend. Deve pegar as informações da opção cadastrada no banco.
         user_id: userId,
         order_nsu: orderNsu,
         payment_url: paymentLink,
@@ -241,6 +241,8 @@ export const cancelPendingInvoices = async (customerEmail: string) => {
       payment_status: "CANCELLED",
     },
   });
+
+  // {{VERIFICAR}} Adicionar tratamento de erros para caso não sejam encontrados invoices pendentes
 };
 
 export const updateInvoice = async (userId: string, invoiceId: string) => {
@@ -252,6 +254,8 @@ export const updateInvoice = async (userId: string, invoiceId: string) => {
       user_id: userId,
     },
   });
+
+  // {{VERIFICAR}} Adicionar tratamento de erros
 };
 
 export const getTicketByCPF = async (userCPF: string) => {

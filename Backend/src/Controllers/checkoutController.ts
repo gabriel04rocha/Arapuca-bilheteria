@@ -47,7 +47,11 @@ export const getPaymentLink = async (
     const orderNsu = crypto.randomUUID();
     const paymentLink = await createPaymentLink(request.body, orderNsu);
 
+    // {{VERIFICAR}} CRÍTICO (Baixa prioridade) - Um atacante pode cancelar todos os invoices pendentes de um usuário enviando um pedido com seu e-mail.
+
     await cancelPendingInvoices(request.body.userEmail);
+
+    // {{VERIFICAR}} Implementar job para invalidar invoices automaticamente
 
     if (paymentLink.url.startsWith("https://")) {
       await createInvoice(request.body, orderNsu, paymentLink.url, userId);
@@ -59,7 +63,11 @@ export const getPaymentLink = async (
         "Link de pagamento criado com sucesso.",
       );
 
-      return reply.status(200).send(paymentLink);
+      if (userSession?.user) {
+        return reply.status(200).send(paymentLink);
+      }
+
+      return reply.status(200);
     } else {
       request.log.error("Falha ao criar o link de pagamento.");
 
@@ -98,9 +106,7 @@ export const getPaymentLink = async (
 };
 
 export const returnPaymentLink = async (
-  request: FastifyRequest<{
-    Body: userReceivedInfo;
-  }>,
+  request: FastifyRequest,
   reply: FastifyReply,
 ) => {
   const userSession = await auth.api.getSession({
