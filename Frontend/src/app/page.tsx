@@ -461,11 +461,11 @@ export default function Home() {
                 </Button>
                 <Button className="text-left">
                   <a
-                    href="https://api.whatsapp.com/send?phone=556182111765&text=Estou com problemas para efetuar o pagamento do ingresso."
+                    href="https://api.whatsapp.com/send?phone=5561985338332&text=Estou com problemas para efetuar o pagamento do ingresso."
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Falar com Luiz (Organizador)
+                    Falar com Daniel (Organizador)
                   </a>
                 </Button>
               </div>
