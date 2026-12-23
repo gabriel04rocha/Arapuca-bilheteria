@@ -34,22 +34,22 @@ export default function loginPage() {
   const [isLeaving, setIsLeaving] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
-    async function checkRole() {
-      try {
-        const session = await authClient.getSession();
-        if (session.data?.user.role !== "admin") {
-          router.replace("/login");
-          return;
-        }
-        setLoading(false);
-      } catch (error) {
-        router.replace("/login");
-        return;
-      }
-    }
-    checkRole();
-  }, [router]);
+  // useEffect(() => {
+  //   async function checkRole() {
+  //     try {
+  //       const session = await authClient.getSession();
+  //       if (session.data?.user.role !== "admin") {
+  //         router.replace("/login");
+  //         return;
+  //       }
+  //       setLoading(false);
+  //     } catch (error) {
+  //       router.replace("/login");
+  //       return;
+  //     }
+  //   }
+  //   checkRole();
+  // }, [router]);
 
   useEffect(() => {
     const exitTimer = setTimeout(() => {
