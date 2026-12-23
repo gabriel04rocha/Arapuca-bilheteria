@@ -103,7 +103,7 @@ export default function Home() {
           // Dados do ingresso selecionado
           ticketType: ticketInfo.tipo,
           ticketLote: ticketInfo.lote,
-          ticketPrice: ticketInfo.preco,
+          ticketPrice: ticketInfo.preco * 100,
         },
       );
 
