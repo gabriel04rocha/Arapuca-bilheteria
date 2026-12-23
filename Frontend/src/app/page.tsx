@@ -123,9 +123,9 @@ export default function Home() {
 
   return (
     <>
-      <div className="w-full bg-black">
+      <div className="w-full">
         {loggedIn ? (
-          <div className="bg-white/20 w-full h-[50px] flex flex-row justify-between items-center p-7">
+          <div className="bg-white/20 w-full h-[50px] flex flex-row justify-between items-center pl-4 pr-4">
             <button
               onClick={async () => {
                 await authClient.signOut();
@@ -139,14 +139,21 @@ export default function Home() {
         ) : (
           <div className="flex p-5 gap-5">
             <button
-              className="bg-white/50 p-3 rounded-md"
+              className="bg-white/50 pl-3 pr-3 rounded-md"
               onClick={() => {
                 window.location.replace("/login");
               }}
             >
               Login
             </button>
-            <button className="bg-white/50 p-3 rounded-md">Registre-se</button>
+            <button
+              className="bg-white/50 p-2 pl-3 pr-3 rounded-md"
+              onClick={() => {
+                window.location.replace("/registrar");
+              }}
+            >
+              Registre-se
+            </button>
           </div>
         )}
       </div>
