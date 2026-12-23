@@ -379,7 +379,7 @@ export default function Home() {
                           <p className="text-black">
                             Ingresso: {TICKET_OPTIONS[selectedTicket].lote} -{" "}
                             {TICKET_OPTIONS[selectedTicket].tipo} (R$
-                            {TICKET_OPTIONS[selectedTicket].preco},00)
+                            {TICKET_OPTIONS[selectedTicket].preco / 100},00)
                           </p>
                           <p className="text-black">Nome: {userData.name}</p>
                           <p className="text-black">E-mail: {userData.email}</p>
