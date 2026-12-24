@@ -44,6 +44,7 @@ export const getDbTicketsByPaymentStatus = async (
       ({ id, confirmation_id, invoice, ticket_status }) => ({
         id: id,
         email: invoice.customer_email,
+        confirmationId: confirmation_id,
         name: invoice.customer_name,
         phone: invoice.customer_phone_number,
         ticket_status: ticket_status,
