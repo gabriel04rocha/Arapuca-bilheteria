@@ -28,6 +28,42 @@ model Invoice {
   user                   User? @relation(fields: [user_id], references: [id]) 
 }
 
+model Event {
+  id                 String @id @default(cuid())
+  starts_at          DateTime
+  ends_at            DateTime
+  event_name         String
+  event_description  String
+  event_place        String
+  event_slug         String
+  ticket             Ticket[]
+}
+
+model TicketType {
+  id           String @id @default(cuid())
+  name         String
+  description  String
+}
+
+
+model Batch {
+  id           String @default(cuid())
+  batch_order  Int
+  event_id     String
+  ticket_cap   Int
+  date_limit   DateTime
+  is_active    Boolean
+}
+
+model BatchTicketType {
+  id              String @default(cuid())
+  batch_id        String
+  ticket_type_id  String
+  price           Int
+  quantity_limit  Int
+  is_active       Boolean
+}
+
 enum PaymentStatus {
   PENDING
   CANCELLED
@@ -44,6 +80,9 @@ model Ticket {
   customer_cpf       String       @unique
   invoice_id         String       @unique
   ticket_status      TicketStatus @default(VALID)
+  event_id           String
+
+  event              Event @relation(fields: [event_id], references: [id])
   invoice            Invoice @relation(fields: [invoice_id], references: [id])
   user               User @relation(fields: [user_id], references: [id])
 }
