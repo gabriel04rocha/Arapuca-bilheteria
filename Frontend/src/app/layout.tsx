@@ -36,7 +36,7 @@ const archivo = Archivo({
 
 export const metadata: Metadata = {
   title: "Virada Grove - Bilheteria",
-  description: "Ingressos para a maior festa do ano!.",
+  description: "Ingressos para a maior festa do ano!",
 };
 
 export default function RootLayout({
