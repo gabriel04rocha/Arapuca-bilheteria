@@ -171,9 +171,10 @@ export default function Home() {
     const checkAuth = async () => {
       const { data: session } = await authClient.getSession();
       setLoggedIn(Boolean(session));
+
       setUser(session?.user);
 
-      if (!session?.user.emailVerified) {
+      if (loggedIn && !session?.user.emailVerified) {
         setOpenDialog(true);
       }
     };
