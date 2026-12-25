@@ -5,7 +5,7 @@
 export const CONFIG = {
   evento: {
     data: "31.DEZ.26",
-    horario: "21:00",
+    horario: "20:00",
     local: "PARAÍSO\nTROPICAL",
     cidade: "Brasília/DF",
   },
