@@ -18,7 +18,7 @@ export async function createPaymentLink(
         items: [
           {
             quantity: 1,
-            price: userData.ticketType == "masculino" ? 6500 : 5000, // {{VERIFICAR}} Buscar das opções cadastradas no banco de dados ao invés de confiar no front
+            price: userData.ticketType == "masculino" ? 7500 : 6000, // {{VERIFICAR}} Buscar das opções cadastradas no banco de dados ao invés de confiar no front
             description: `Ingresso Virada Grove ${userData.ticketType} - ${userData.ticketLote}`, // {{VERIFICAR}} Buscar das opções cadastradas no banco de dados ao invés de confiar no front
           },
         ],
