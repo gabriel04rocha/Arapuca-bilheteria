@@ -32,12 +32,12 @@ type TicketFormValues = {
 const TICKET_OPTIONS = {
   masculino: {
     tipo: "masculino",
-    lote: "1º Lote",
+    lote: "2º Lote",
     preco: 7500,
   },
   feminino: {
     tipo: "feminino",
-    lote: "1º Lote",
+    lote: "2º Lote",
     preco: 6000,
   },
 } as const;
