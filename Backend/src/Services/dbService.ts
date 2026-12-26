@@ -1,5 +1,8 @@
 import fastify from "../fastify.js";
-import type { userReceivedInfo } from "../types/internalDataTypes.js";
+import type {
+  specialTicketCreation,
+  userReceivedInfo,
+} from "../types/internalDataTypes.js";
 import { infinitePayCallbackData } from "../types/infinitePayTypes.js";
 import { AppError } from "../errors/AppError.js";
 import { DbError } from "../errors/DbError.js";
@@ -310,5 +313,49 @@ export const getTicketByConfirmationID = async (confirmationID: string) => {
         "Não há nenhum ingresso cadastrado com este código de confirmação.",
       statusCode: 404,
     });
+  }
+};
+
+export const getTicketTypeBySlug = async (slug: string) => {
+  const existingTicket = await fastify.prisma.specialTicketType.findFirst({
+    where: {
+      slug: slug,
+    },
+  });
+
+  if (existingTicket) {
+    return existingTicket;
+  }
+
+  return null;
+};
+
+export const createTicketType = async (
+  ticketTypeData: specialTicketCreation,
+) => {
+  try {
+    const createdTicketType = await fastify.prisma.specialTicketType.create({
+      data: {
+        name: ticketTypeData.name,
+        slug: ticketTypeData.slug,
+        description: ticketTypeData.description,
+        percentage_discount: ticketTypeData.discount,
+      },
+    });
+
+    return createdTicketType;
+  } catch (error) {
+    if (
+      error instanceof PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      throw new AppError({
+        name: "SPECIAL_TICKET_TYPE_ALREADY_EXISTS",
+        message: "Já existe um tipo de ingresso com essa slug.",
+        statusCode: 409,
+      });
+    }
+
+    throw error;
   }
 };
