@@ -468,7 +468,7 @@ export default function Home() {
                   onClick={() => setWhatsAppVisible((prev) => !prev)}
                 />
                 <a
-                  href="https://www.instagram.com/ar4puca"
+                  href="https://instagram.com/grove.eventos"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="min-w-0 flex-1 object-contain"
