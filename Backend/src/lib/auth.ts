@@ -15,6 +15,10 @@ export const auth = betterAuth({
 
   trustedOrigins: env.trustedOrigins,
 
+  advanced: {
+    trustedProxyHeaders: true,
+  },
+
   emailAndPassword: {
     enabled: true,
     // requireEmailVerification: true,

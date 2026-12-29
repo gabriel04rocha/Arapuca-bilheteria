@@ -6,9 +6,10 @@ import {
 } from "../types/internalDataTypes.js";
 import { EmailSendingError } from "../errors/EmailSendingError.js";
 import {
-  createComplimentary,
+  createVouchers,
   createTicketType,
   getAllComplimentaryTypes,
+  getAllSpecialTicketTypes,
   getTicketTypeBySlug,
 } from "../Services/dbService.js";
 import { AppError } from "../errors/AppError.js";
@@ -80,12 +81,14 @@ export const createSpecialTicket = async (
   }
 };
 
-export const createComplimentaryTicket = async (
-  request: FastifyRequest<{ Body: { specialTicketTypeSlug: string } }>,
+export const createVoucherTicket = async (
+  request: FastifyRequest<{
+    Body: { selected: string; voucherQuantity: number };
+  }>,
   reply: FastifyReply,
 ) => {
-  const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sem 0, O, 1, I
-
+  const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const codeList = [];
   function generateVoucherCode(
     prefix = "ARAP",
     blockLength = 4,
@@ -104,19 +107,23 @@ export const createComplimentaryTicket = async (
     return `${prefix.toUpperCase()}-${parts.join("-")}`;
   }
 
-  try {
-    const specialTicketType = await getTicketTypeBySlug(
-      request.body.specialTicketTypeSlug,
-    );
+  for (let i = 0; i < request.body.voucherQuantity; i++) {
+    codeList.push(generateVoucherCode());
+  }
 
-    const generatedComplimentaryTicket = await createComplimentary(
-      generateVoucherCode(),
-      `${specialTicketType?.id}`,
-    );
+  try {
+    const specialTicketType = await getTicketTypeBySlug(request.body.selected);
+
+    const data = codeList.map((code) => ({
+      complimentary_code: code,
+      special_ticket_type_id: `${specialTicketType?.id}`,
+    }));
+
+    const generatedVouchers = await createVouchers(data);
 
     return reply.status(201).send({
-      message: "Cortesia criada com sucesso.",
-      code: generatedComplimentaryTicket?.complimentary_code,
+      message: "Cortesias criadas com sucesso.",
+      vouchers: generatedVouchers,
     });
   } catch (error) {
     if (error instanceof AppError) {
@@ -125,6 +132,33 @@ export const createComplimentaryTicket = async (
         message: "Já existe uma cortesia com o mesmo código gerado.",
       });
     }
+
+    return reply.status(500).send({
+      name: "INTERNAL_SERVER_ERROR",
+      message: "Erro interno do servidor",
+    });
+  }
+};
+
+export const getSpecialTicketTypes = async (
+  request: FastifyRequest,
+  reply: FastifyReply,
+) => {
+  try {
+    const specialTypes = await getAllSpecialTicketTypes();
+
+    if (specialTypes) {
+      return reply.status(200).send(specialTypes);
+    }
+
+    return reply.status(404).send({
+      message: "Não há nenhum tipo especial cadastrado.",
+    });
+  } catch (error) {
+    return reply.status(500).send({
+      error: "INTERNAL_SERVER_ERROR",
+      message: "Erro interno do servidor.",
+    });
   }
 };
 

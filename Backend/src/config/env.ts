@@ -13,6 +13,7 @@ function required(name: string): string {
 }
 
 export const env = {
+  webhookBaseUrl: required("WEBHOOK_BASE_URL"),
   databaseUrl: required("DATABASE_URL"),
   betterAuthSecret: required("BETTER_AUTH_SECRET"),
   infinitePayHandle: required("INFINITE_PAY_HANDLE"),

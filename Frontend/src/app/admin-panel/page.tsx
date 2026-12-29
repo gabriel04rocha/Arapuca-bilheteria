@@ -22,34 +22,34 @@ type SpecialTypeInputs = {
   discount: number;
 };
 
-type ComplimentaryTicketInput = {
+type VoucherTicketInput = {
   specialTypeSelected: string;
+  voucherQuantity: number;
 };
 
 export default function AdminPanel() {
   const [checked, setChecked] = useState(false);
-  const [isComplimentary, setIsComplimentary] = useState(false);
-  const [complimentaryList, setComplimentaryList] = useState<
+  const [specialTicketList, setSpecialTicketList] = useState<
     SpecialTypeInputs[]
   >([]);
 
   const {
     register,
     handleSubmit,
-    control,
     formState: { errors },
   } = useForm<SpecialTypeInputs>();
 
   const {
-    register: complimentaryRegister,
-    handleSubmit: complimentaryHandleSubmit,
-    control: complimentaryControl,
-    formState: { errors: complimentaryErrors },
-  } = useForm<ComplimentaryTicketInput>();
+    control: voucherControl,
+    handleSubmit: voucherHandleSubmit,
+    formState: { errors: voucherErrors },
+  } = useForm<VoucherTicketInput>();
 
-  const specialTypesOnSubmit: SubmitHandler<SpecialTypeInputs> = (data) => {
+  const specialTypesOnSubmit: SubmitHandler<SpecialTypeInputs> = async (
+    data,
+  ) => {
     try {
-      const response = axios.post(
+      const response = await axios.post(
         `${process.env.NEXT_PUBLIC_API_URL}/create-special-ticket`,
         {
           name: data.name,
@@ -65,14 +65,15 @@ export default function AdminPanel() {
     } catch (error) {}
   };
 
-  const complimentaryTicketOnSubmit: SubmitHandler<ComplimentaryTicketInput> = (
+  const voucherTicketOnSubmit: SubmitHandler<VoucherTicketInput> = async (
     data,
   ) => {
     try {
-      const response = axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/create-complimentary-ticket`,
+      const response = await axios.post(
+        `${process.env.NEXT_PUBLIC_API_URL}/create-vouchers`,
         {
           selected: data.specialTypeSelected,
+          voucherQuantity: data.voucherQuantity,
         },
         { withCredentials: true },
       );
@@ -80,22 +81,20 @@ export default function AdminPanel() {
   };
 
   useEffect(() => {
-    async function getComplimentaryTypes() {
+    async function getSpecialTicketTypes() {
       try {
         const data = await axios.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/all-complimentary-types`,
+          `${process.env.NEXT_PUBLIC_API_URL}/all-special-ticket-types`,
           { withCredentials: true },
         );
 
-        setComplimentaryList(data.data);
-
-        getComplimentaryTypes;
+        setSpecialTicketList(data.data);
       } catch (error) {
         console.log(error);
       }
     }
 
-    getComplimentaryTypes();
+    getSpecialTicketTypes();
   }, []);
 
   return (
@@ -138,7 +137,6 @@ export default function AdminPanel() {
               <Input
                 type="checkbox"
                 onChange={(data) => setChecked(data.target.checked)}
-                disabled={isComplimentary}
               />
               {checked && (
                 <>
@@ -157,10 +155,10 @@ export default function AdminPanel() {
           </form>
         </div>
         <div>
-          <form>
+          <form onSubmit={voucherHandleSubmit(voucherTicketOnSubmit)}>
             <Controller
               name="specialTypeSelected"
-              control={complimentaryControl}
+              control={voucherControl}
               rules={{
                 required: true,
               }}
@@ -178,9 +176,9 @@ export default function AdminPanel() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
-                        {complimentaryList.map((item) => {
+                        {specialTicketList.map((item) => {
                           return (
-                            <SelectItem value={item.slug}>
+                            <SelectItem key={item.slug} value={item.slug}>
                               {item.name}
                             </SelectItem>
                           );
@@ -188,6 +186,35 @@ export default function AdminPanel() {
                       </SelectGroup>
                     </SelectContent>
                   </Select>
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+            <Controller
+              name="voucherQuantity"
+              control={voucherControl}
+              rules={{
+                required: true,
+              }}
+              render={({ field, fieldState }) => (
+                <Field
+                  className="flex flex-col gap-1"
+                  data-invalid={fieldState.invalid}
+                >
+                  <FieldLabel className="text-[16px]">
+                    Quantos vouchers você quer gerar para esse tipo de ingresso?
+                  </FieldLabel>
+                  <Input
+                    type="number"
+                    min={1}
+                    name={field.name}
+                    ref={field.ref}
+                    onBlur={field.onBlur}
+                    value={field.value ?? ""}
+                    onChange={(e) => field.onChange(Number(e.target.value))}
+                  />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
                   )}

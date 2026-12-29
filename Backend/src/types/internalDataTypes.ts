@@ -6,6 +6,7 @@ export type userReceivedInfo = {
   ticketType: string;
   ticketLote: string;
   ticketPrice: number;
+  djId: string;
 };
 
 export type userSignupInfo = {

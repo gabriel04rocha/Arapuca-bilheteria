@@ -31,6 +31,9 @@
     "ticketPrice": {
       "description": "The price of the ticket",
       "type": "integer"
+    },
+    "djId": {
+      "type": "string"
     }
   },
   "required": ["userName", "userEmail", "userCPF", "userPhone"]

@@ -19,6 +19,7 @@ model Invoice {
   ticket                   Ticket?
   voucher                  Voucher?
   special_ticket_type_id   String?
+  voucher_identifier       String?
   customer_name            String
   customer_cpf             String
   customer_phone_number    String
@@ -61,6 +62,7 @@ model Voucher {
   ticket                  Ticket?
   used_by_invoice_id      String? @unique
   special_ticket_type_id  String
+  internal_id             String?
 
   invoice                 Invoice? @relation(fields: [used_by_invoice_id], references: [id])
   specialTicketType       SpecialTicketType @relation(fields: [special_ticket_type_id], references: [id])
@@ -72,6 +74,7 @@ model SpecialTicketType {
   slug                  String @unique
   voucher               Voucher[]
   invoice               Invoice[]
+  ticket_limit          Int?
   description           String?
   percentage_discount   Int?
 }

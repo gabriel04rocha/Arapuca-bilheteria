@@ -8,7 +8,6 @@ import { AppError } from "../errors/AppError.js";
 import { DbError } from "../errors/DbError.js";
 import crypto from "node:crypto";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
-import { compileSchema } from "ajv/dist/compile/index.js";
 
 export const createInvoice = async (
   payloadData: userReceivedInfo,
@@ -19,7 +18,7 @@ export const createInvoice = async (
   try {
     await fastify.prisma.invoice.create({
       data: {
-        price: payloadData.ticketPrice, // Confia no frontend. Deve pegar as informações da opção cadastrada no banco.
+        price: payloadData.ticketPrice, // {{VERIFICAR}} Confia no frontend. Deve pegar as informações da opção cadastrada no banco.
         user_id: userId,
         order_nsu: orderNsu,
         payment_url: paymentLink,
@@ -28,6 +27,7 @@ export const createInvoice = async (
         customer_phone_number: payloadData.userPhone,
         customer_email: payloadData.userEmail.trim().toLowerCase(),
         payment_status: "PENDING",
+        voucher_identifier: payloadData.djId,
       },
     });
   } catch (error) {
@@ -110,15 +110,45 @@ export const confirmInvoicePayment = async (
         });
       }
 
-      await prisma.ticket.create({
-        data: {
-          user_id: updatedInvoice.user_id ?? undefined,
-          customer_cpf: updatedInvoice.customer_cpf,
-          confirmation_id: confirmationID,
-          invoice_id: updatedInvoice.id,
-          ticket_status: "VALID",
-        },
-      });
+      if (updatedInvoice.voucher_identifier) {
+        const voucher = await prisma.voucher.findFirst({
+          where: {
+            used_by_invoice_id: null,
+          },
+        });
+
+        await prisma.ticket.create({
+          data: {
+            user_id: updatedInvoice.user_id ?? undefined,
+            customer_cpf: updatedInvoice.customer_cpf,
+            confirmation_id: confirmationID,
+            invoice_id: updatedInvoice.id,
+            ticket_status: "VALID",
+            voucher_id: voucher?.id,
+          },
+        });
+
+        await prisma.voucher.update({
+          where: {
+            id: voucher?.id,
+          },
+
+          data: {
+            used_by_invoice_id: updatedInvoice.id,
+            internal_id: updatedInvoice.voucher_identifier,
+          },
+        });
+      } else {
+        await prisma.ticket.create({
+          data: {
+            user_id: updatedInvoice.user_id ?? undefined,
+            customer_cpf: updatedInvoice.customer_cpf,
+            confirmation_id: confirmationID,
+            invoice_id: updatedInvoice.id,
+            ticket_status: "VALID",
+          },
+        });
+      }
 
       return {
         buyerEmail: invoice.customer_email,
@@ -361,6 +391,16 @@ export const createTicketType = async (
   }
 };
 
+export const getAllSpecialTicketTypes = async () => {
+  const ticketTypes = await fastify.prisma.specialTicketType.findMany();
+
+  if (ticketTypes) {
+    return ticketTypes;
+  }
+
+  return null;
+};
+
 export const getAllComplimentaryTypes = async () => {
   const complimentaryTypes = await fastify.prisma.specialTicketType.findMany({
     where: {
@@ -375,29 +415,16 @@ export const getAllComplimentaryTypes = async () => {
   return null;
 };
 
-export const createComplimentary = async (
-  uniqueCode: string,
-  specialTypeId: string,
+export const createVouchers = async (
+  data: {
+    complimentary_code: string;
+    special_ticket_type_id: string;
+  }[],
 ) => {
-  try {
-    const complimentaryTicket = await fastify.prisma.voucher.create({
-      data: {
-        complimentary_code: uniqueCode,
-        special_ticket_type_id: specialTypeId,
-      },
-    });
+  const vouchers = await fastify.prisma.voucher.createMany({
+    data,
+    skipDuplicates: true,
+  });
 
-    return complimentaryTicket;
-  } catch (error) {
-    if (
-      error instanceof PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
-      throw new AppError({
-        name: "COMPLIMENTARY_TICKET_CODE_ALREADY_EXISTS",
-        message: "Já existe uma cortesia com o código informado.",
-        statusCode: 409,
-      });
-    }
-  }
+  return vouchers;
 };

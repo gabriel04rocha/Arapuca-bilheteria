@@ -1,7 +1,9 @@
 import { FastifyInstance } from "fastify";
 import {
   createSpecialTicket,
+  createVoucherTicket,
   getComplimentaryTypes,
+  getSpecialTicketTypes,
   sendEmail,
 } from "../Controllers/adminController.js";
 import sendEmailSchema from "../schemas/sendEmail.json" with { type: "json" };
@@ -34,19 +36,10 @@ function adminRoutes(app: FastifyInstance) {
     createSpecialTicket,
   );
 
-  app.post(
-    "/create-complimentary-ticket",
-    {
-      schema: {
-        body: {
-          $ref: "SpecialTicketCreation#",
-        },
-      },
-    },
-    createSpecialTicket,
-  );
+  app.post("/create-vouchers", createVoucherTicket);
 
   app.get("/all-complimentary-types", getComplimentaryTypes);
+  app.get("/all-special-ticket-types", getSpecialTicketTypes);
 }
 
 export default adminRoutes;
