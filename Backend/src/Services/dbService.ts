@@ -1,5 +1,8 @@
 import fastify from "../fastify.js";
-import type { userReceivedInfo } from "../types/internalDataTypes.js";
+import type {
+  specialTicketCreation,
+  userReceivedInfo,
+} from "../types/internalDataTypes.js";
 import { infinitePayCallbackData } from "../types/infinitePayTypes.js";
 import { AppError } from "../errors/AppError.js";
 import { DbError } from "../errors/DbError.js";
@@ -15,7 +18,7 @@ export const createInvoice = async (
   try {
     await fastify.prisma.invoice.create({
       data: {
-        price: payloadData.ticketPrice, // Confia no frontend. Deve pegar as informações da opção cadastrada no banco.
+        price: payloadData.ticketPrice, // {{VERIFICAR}} Confia no frontend. Deve pegar as informações da opção cadastrada no banco.
         user_id: userId,
         order_nsu: orderNsu,
         payment_url: paymentLink,
@@ -24,6 +27,7 @@ export const createInvoice = async (
         customer_phone_number: payloadData.userPhone,
         customer_email: payloadData.userEmail.trim().toLowerCase(),
         payment_status: "PENDING",
+        voucher_identifier: payloadData.djId,
       },
     });
   } catch (error) {
@@ -106,15 +110,45 @@ export const confirmInvoicePayment = async (
         });
       }
 
-      await prisma.ticket.create({
-        data: {
-          user_id: updatedInvoice.user_id ?? undefined,
-          customer_cpf: updatedInvoice.customer_cpf,
-          confirmation_id: confirmationID,
-          invoice_id: updatedInvoice.id,
-          ticket_status: "VALID",
-        },
-      });
+      if (updatedInvoice.voucher_identifier) {
+        const voucher = await prisma.voucher.findFirst({
+          where: {
+            used_by_invoice_id: null,
+          },
+        });
+
+        await prisma.ticket.create({
+          data: {
+            user_id: updatedInvoice.user_id ?? undefined,
+            customer_cpf: updatedInvoice.customer_cpf,
+            confirmation_id: confirmationID,
+            invoice_id: updatedInvoice.id,
+            ticket_status: "VALID",
+            voucher_id: voucher?.id,
+          },
+        });
+
+        await prisma.voucher.update({
+          where: {
+            id: voucher?.id,
+          },
+
+          data: {
+            used_by_invoice_id: updatedInvoice.id,
+            internal_id: updatedInvoice.voucher_identifier,
+          },
+        });
+      } else {
+        await prisma.ticket.create({
+          data: {
+            user_id: updatedInvoice.user_id ?? undefined,
+            customer_cpf: updatedInvoice.customer_cpf,
+            confirmation_id: confirmationID,
+            invoice_id: updatedInvoice.id,
+            ticket_status: "VALID",
+          },
+        });
+      }
 
       return {
         buyerEmail: invoice.customer_email,
@@ -311,4 +345,86 @@ export const getTicketByConfirmationID = async (confirmationID: string) => {
       statusCode: 404,
     });
   }
+};
+
+export const getTicketTypeBySlug = async (slug: string) => {
+  const existingTicket = await fastify.prisma.specialTicketType.findFirst({
+    where: {
+      slug: slug,
+    },
+  });
+
+  if (existingTicket) {
+    return existingTicket;
+  }
+
+  return null;
+};
+
+export const createTicketType = async (
+  ticketTypeData: specialTicketCreation,
+) => {
+  try {
+    const createdTicketType = await fastify.prisma.specialTicketType.create({
+      data: {
+        name: ticketTypeData.name,
+        slug: ticketTypeData.slug,
+        description: ticketTypeData.description,
+        percentage_discount: ticketTypeData.discount,
+      },
+    });
+
+    return createdTicketType;
+  } catch (error) {
+    if (
+      error instanceof PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      throw new AppError({
+        name: "SPECIAL_TICKET_TYPE_ALREADY_EXISTS",
+        message: "Já existe um tipo de ingresso com essa slug.",
+        statusCode: 409,
+      });
+    }
+
+    throw error;
+  }
+};
+
+export const getAllSpecialTicketTypes = async () => {
+  const ticketTypes = await fastify.prisma.specialTicketType.findMany();
+
+  if (ticketTypes) {
+    return ticketTypes;
+  }
+
+  return null;
+};
+
+export const getAllComplimentaryTypes = async () => {
+  const complimentaryTypes = await fastify.prisma.specialTicketType.findMany({
+    where: {
+      percentage_discount: 100,
+    },
+  });
+
+  if (complimentaryTypes) {
+    return complimentaryTypes;
+  }
+
+  return null;
+};
+
+export const createVouchers = async (
+  data: {
+    complimentary_code: string;
+    special_ticket_type_id: string;
+  }[],
+) => {
+  const vouchers = await fastify.prisma.voucher.createMany({
+    data,
+    skipDuplicates: true,
+  });
+
+  return vouchers;
 };

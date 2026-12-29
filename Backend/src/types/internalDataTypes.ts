@@ -6,6 +6,7 @@ export type userReceivedInfo = {
   ticketType: string;
   ticketLote: string;
   ticketPrice: number;
+  djId: string;
 };
 
 export type userSignupInfo = {
@@ -27,4 +28,11 @@ export type userEmailInfo = {
 
 export type confirmationIdPayload = {
   confirmationID: string;
+};
+
+export type specialTicketCreation = {
+  name: string;
+  slug: string;
+  description: string;
+  discount: number;
 };

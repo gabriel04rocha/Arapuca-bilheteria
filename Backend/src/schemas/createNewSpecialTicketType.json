@@ -1,0 +1,20 @@
+{
+  "$id": "SpecialTicketCreation",
+  "title": "SpecialTicketCreation",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "slug": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "discount": {
+      "type": "integer"
+    }
+  },
+  "required": ["name", "slug", "description"]
+}
