@@ -4,22 +4,21 @@ import { defaultStatements, adminAc } from "better-auth/plugins/admin/access";
 export const statement = {
   ...defaultStatements,
   project: [
+    "create",
+    "share",
+    "update",
+    "delete",
     "read_guests",
-    "set_password",
-    "set_email",
+    "set-password",
+    "set-email",
     "send_email",
-    "read_tickets",
   ],
 } as const;
 
 export const ac = createAccessControl(statement);
 
-export const systemUser = ac.newRole({
-  project: ["read_guests"],
-});
-
 export const user = ac.newRole({
-  project: ["read_tickets"],
+  project: ["read_guests"],
 });
 
 export const admin = ac.newRole({
