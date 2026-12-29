@@ -6,10 +6,13 @@ import {
 } from "../types/internalDataTypes.js";
 import { EmailSendingError } from "../errors/EmailSendingError.js";
 import {
+  createComplimentary,
   createTicketType,
+  getAllComplimentaryTypes,
   getTicketTypeBySlug,
 } from "../Services/dbService.js";
 import { AppError } from "../errors/AppError.js";
+import { randomInt } from "node:crypto";
 
 export const sendEmail = async (
   request: FastifyRequest<{
@@ -72,6 +75,76 @@ export const createSpecialTicket = async (
 
     return reply.status(500).send({
       name: "INTERNAL_SERVER_ERROR",
+      message: "Erro interno do servidor.",
+    });
+  }
+};
+
+export const createComplimentaryTicket = async (
+  request: FastifyRequest<{ Body: { specialTicketTypeSlug: string } }>,
+  reply: FastifyReply,
+) => {
+  const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sem 0, O, 1, I
+
+  function generateVoucherCode(
+    prefix = "ARAP",
+    blockLength = 4,
+    blocks = 2,
+  ): string {
+    const parts: string[] = [];
+
+    for (let b = 0; b < blocks; b++) {
+      let chunk = "";
+      for (let i = 0; i < blockLength; i++) {
+        chunk += ALPHABET[randomInt(0, ALPHABET.length)];
+      }
+      parts.push(chunk);
+    }
+
+    return `${prefix.toUpperCase()}-${parts.join("-")}`;
+  }
+
+  try {
+    const specialTicketType = await getTicketTypeBySlug(
+      request.body.specialTicketTypeSlug,
+    );
+
+    const generatedComplimentaryTicket = await createComplimentary(
+      generateVoucherCode(),
+      `${specialTicketType?.id}`,
+    );
+
+    return reply.status(201).send({
+      message: "Cortesia criada com sucesso.",
+      code: generatedComplimentaryTicket?.complimentary_code,
+    });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return reply.status(409).send({
+        name: "COMPLIMENTARY_TICKET_CODE_ALREADY_EXISTS",
+        message: "Já existe uma cortesia com o mesmo código gerado.",
+      });
+    }
+  }
+};
+
+export const getComplimentaryTypes = async (
+  request: FastifyRequest,
+  reply: FastifyReply,
+) => {
+  try {
+    const complimentaryTypes = await getAllComplimentaryTypes();
+
+    if (complimentaryTypes) {
+      return reply.status(200).send(complimentaryTypes);
+    }
+
+    return reply.status(404).send({
+      message: "Não há nenhum tipo especial cadastrado como cortesia.",
+    });
+  } catch (error) {
+    return reply.status(500).send({
+      error: "INTERNAL_SERVER_ERROR",
       message: "Erro interno do servidor.",
     });
   }

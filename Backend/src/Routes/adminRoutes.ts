@@ -1,6 +1,7 @@
 import { FastifyInstance } from "fastify";
 import {
   createSpecialTicket,
+  getComplimentaryTypes,
   sendEmail,
 } from "../Controllers/adminController.js";
 import sendEmailSchema from "../schemas/sendEmail.json" with { type: "json" };
@@ -44,6 +45,8 @@ function adminRoutes(app: FastifyInstance) {
     },
     createSpecialTicket,
   );
+
+  app.get("/all-complimentary-types", getComplimentaryTypes);
 }
 
 export default adminRoutes;

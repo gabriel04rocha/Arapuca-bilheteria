@@ -8,6 +8,7 @@ import { AppError } from "../errors/AppError.js";
 import { DbError } from "../errors/DbError.js";
 import crypto from "node:crypto";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
+import { compileSchema } from "ajv/dist/compile/index.js";
 
 export const createInvoice = async (
   payloadData: userReceivedInfo,
@@ -357,5 +358,46 @@ export const createTicketType = async (
     }
 
     throw error;
+  }
+};
+
+export const getAllComplimentaryTypes = async () => {
+  const complimentaryTypes = await fastify.prisma.specialTicketType.findMany({
+    where: {
+      percentage_discount: 100,
+    },
+  });
+
+  if (complimentaryTypes) {
+    return complimentaryTypes;
+  }
+
+  return null;
+};
+
+export const createComplimentary = async (
+  uniqueCode: string,
+  specialTypeId: string,
+) => {
+  try {
+    const complimentaryTicket = await fastify.prisma.voucher.create({
+      data: {
+        complimentary_code: uniqueCode,
+        special_ticket_type_id: specialTypeId,
+      },
+    });
+
+    return complimentaryTicket;
+  } catch (error) {
+    if (
+      error instanceof PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      throw new AppError({
+        name: "COMPLIMENTARY_TICKET_CODE_ALREADY_EXISTS",
+        message: "Já existe uma cortesia com o código informado.",
+        statusCode: 409,
+      });
+    }
   }
 };
