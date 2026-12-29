@@ -1,7 +1,7 @@
 export type infinitePayCallbackData = {
   invoice_slug: string;
   amount: number;
-  paid_amout: string;
+  paid_amount: string;
   installments: number;
   capture_method: string;
   transaction_nsu: string;

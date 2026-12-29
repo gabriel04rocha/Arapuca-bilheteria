@@ -38,9 +38,6 @@ export default function obrigadoContent() {
             enviado para o endereço de e-mail cadastrado.
           </p>
         </div>
-        <p className="font-archivo text-center font-bold text-[125%] md:text-[150%] leading-6">
-          Não há mais volta. Esteja presente.{" "}
-        </p>
         <img src="logo.png" width="100" />
       </div>
     </div>

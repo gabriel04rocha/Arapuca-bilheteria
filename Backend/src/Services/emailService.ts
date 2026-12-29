@@ -9,9 +9,10 @@ export async function sendEmailToBuyer(
 ) {
   const resend = new Resend(env.ResendApiKey);
   const { error } = await resend.emails.send({
-    from: "Ar4puca <contato@ar4puca.com.br>",
+    from: env.senderEmailAddress,
     to: [buyerEmail],
-    subject: "Seu pagamento foi confirmado. Prepare-se para o desande.",
+    subject:
+      "Seu pagamento foi confirmado. Prepare-se para a maior festa do ano!",
     html: `<div style="
       max-width: 600px;
       margin: 0 auto;
@@ -24,7 +25,7 @@ export async function sendEmailToBuyer(
       box-shadow: 0 0 3 30px black;
     ">
       <img
-        src="https://www.ar4puca.com.br/Arapuca desande.png"
+        src="https://grove.ar4puca.com.br/logo.png"
         alt="Arapuca"
         width="300"
         style="display: block; margin: 0 auto 30px;"
@@ -33,7 +34,7 @@ export async function sendEmailToBuyer(
       <h1 style="font-size: 45px">Ingresso confirmado.</h1>
 
       <p>
-        Seu pagamento foi confirmado. Seu ingresso está anexado, pronto para confirmar a sua entrada na <span style="font-weight: bold; color: #7a0014">ARAPUCA</span>. Boa sorte.
+        Seu pagamento foi confirmado. Seu ingresso está anexado, pronto para confirmar a sua entrada na Virada Grove.
       </p>
 
       <p>
@@ -53,4 +54,42 @@ export async function sendEmailToBuyer(
       message: "Houve um erro ao enviar o e-mail.",
     });
   }
+}
+
+export async function sendVerificationEmail(userEmail: string, otp: string) {
+  const resend = new Resend(env.ResendApiKey);
+  const { error } = await resend.emails.send({
+    from: env.senderEmailAddress,
+    to: [userEmail],
+    subject: "Verifique o e-mail para visualizar seus ingressos.",
+    html: `<div style="
+      max-width: 600px;
+      margin: 0 auto;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: black;
+      color: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 0 3 30px black;
+    ">
+      <img
+        src="https://grove.ar4puca.com.br/logo.png"
+        alt="Arapuca"
+        width="300"
+        style="display: block; margin: 0 auto 0px;"
+      />
+
+      <h1 style="font-size: 35px; margin: 0; margin-bottom: 10px; padding: 0;">Seu código de verificação.</h1>
+
+      <p style="margin: 0; margin-bottom: 10px; padding: 0;">
+        seu código de verificação é:
+      </p>
+
+      <p style="font-size: 30px; margin: 0; margin-bottom: 10px; padding: 0; letter-spacing: 7px">${otp}</p>
+
+      <p style="margin: 0; margin-bottom: 10px;">Use este código para concluir o seu acesso.</p>
+      <p style="margin: 0; margin-bottom: 10px;font-size: 10px; color: gray;">ele expira em 10 minutos.</p>
+    </div>`,
+  });
 }

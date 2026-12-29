@@ -8,8 +8,6 @@ export function requireAuth() {
       headers: fromNodeHeaders(request.headers),
     });
 
-    console.log(session);
-
     if (!session) {
       return reply.status(401).send({
         error: "UNAUTHENTICATED_USER",

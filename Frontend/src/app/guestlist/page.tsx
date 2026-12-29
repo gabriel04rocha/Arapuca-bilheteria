@@ -33,7 +33,6 @@ export default function guestListPage() {
   const [isAlertVisible, setIsAlertVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLeaving, setIsLeaving] = useState(false);
-  const [permissions, setPermissions] = useState<String[]>([]);
   const [guests, setGuests] = useState<guestTicketInformation[]>([]);
   const [alertType, setAlertType] = useState<
     "destructive" | "default" | null | undefined
@@ -44,7 +43,7 @@ export default function guestListPage() {
     id: string;
     confirmationId: string;
     email: string;
-    valid: boolean;
+    ticket_status: "VALID" | "CANCELLED" | "USED" | "EXPIRED";
     name: string;
     phone: string;
   };
@@ -136,7 +135,7 @@ export default function guestListPage() {
     setAlertType(type);
     setIsAlertVisible(true);
     setErrorMessage(alertMessage);
-    alertSwitch ? setAlertSwitch(false) : setAlertSwitch(true);
+    setAlertSwitch(!alertSwitch);
   }
 
   useEffect(() => {
@@ -302,9 +301,6 @@ export default function guestListPage() {
               <TableHeader className="text-[14px]">
                 <TableRow className="bg-white/20 rounded-lg">
                   <TableHead className="text-white">ID</TableHead>
-                  <TableHead className="text-white">
-                    ID de confirmação
-                  </TableHead>
                   <TableHead className="text-white">Nome</TableHead>
                   <TableHead className="text-white">Telefone</TableHead>
                   <TableHead className="text-white">Válido?</TableHead>
@@ -318,9 +314,6 @@ export default function guestListPage() {
                   return (
                     <TableRow key={item.id}>
                       <TableCell className="text-left">{item.id}</TableCell>
-                      <TableCell className="text-left">
-                        {item.confirmationId}
-                      </TableCell>
                       <TableCell className="text-left">{item.name}</TableCell>
                       <TableCell className="text-left">
                         {item.phone.replace(
@@ -329,7 +322,7 @@ export default function guestListPage() {
                         )}
                       </TableCell>
                       <TableCell className="text-left">
-                        {item.valid ? "Sim" : "Não"}
+                        {item.ticket_status === "VALID" ? "Sim" : "Não"}
                       </TableCell>
                       {userRole === "admin" && (
                         <TableCell className="flex justify-start">
