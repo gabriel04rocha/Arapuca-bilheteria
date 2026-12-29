@@ -9,7 +9,8 @@ type errorName =
   | "PAYMENT_LINK_CREATION_FAILED"
   | "TICKET_IS_ALREADY_INVALID"
   | "INVOICE_DOES_NOT_HAVE_USER_ID"
-  | "USER_IS_NOT_AUTHENTICATED";
+  | "USER_IS_NOT_AUTHENTICATED"
+  | "SPECIAL_TICKET_TYPE_ALREADY_EXISTS";
 
 export class AppError extends Error {
   name: errorName;

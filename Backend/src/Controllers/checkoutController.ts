@@ -65,7 +65,7 @@ export const getPaymentLink = async (
 
       return reply.status(200).send(paymentLink);
 
-      // return reply.status(200);
+      // return reply.status(200).send();
     } else {
       request.log.error("Falha ao criar o link de pagamento.");
 

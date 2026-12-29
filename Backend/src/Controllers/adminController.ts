@@ -1,7 +1,15 @@
 import fastify, { FastifyReply, FastifyRequest } from "fastify";
 import { sendEmailToBuyer } from "../Services/emailService.js";
-import { userEmailInfo } from "../types/internalDataTypes.js";
+import {
+  specialTicketCreation,
+  userEmailInfo,
+} from "../types/internalDataTypes.js";
 import { EmailSendingError } from "../errors/EmailSendingError.js";
+import {
+  createTicketType,
+  getTicketTypeBySlug,
+} from "../Services/dbService.js";
+import { AppError } from "../errors/AppError.js";
 
 export const sendEmail = async (
   request: FastifyRequest<{
@@ -28,6 +36,43 @@ export const sendEmail = async (
     return reply.status(500).send({
       name: "INTERNAL_SERVER_ERROR",
       message: "Ocorreu um erro interno do servidor ao enviar o email.",
+    });
+  }
+};
+
+export const createSpecialTicket = async (
+  request: FastifyRequest<{ Body: specialTicketCreation }>,
+  reply: FastifyReply,
+) => {
+  try {
+    const existingType = await getTicketTypeBySlug(request.body.slug);
+
+    if (existingType) {
+      throw new AppError({
+        name: "SPECIAL_TICKET_TYPE_ALREADY_EXISTS",
+        statusCode: 409,
+        message: "Já existe um tipo de ingresso especial com essa slug.",
+      });
+    }
+
+    const createdType = await createTicketType(request.body);
+
+    if (createdType) {
+      return reply.status(201).send({
+        message: "Tipo de ingresso criado com sucesso.",
+      });
+    }
+  } catch (error) {
+    if (error instanceof AppError) {
+      return reply.status(409).send({
+        name: "SPECIAL_TICKET_TYPE_ALREADY_EXISTS",
+        message: "Já existe um tipo de ingresso especial com essa slug.",
+      });
+    }
+
+    return reply.status(500).send({
+      name: "INTERNAL_SERVER_ERROR",
+      message: "Erro interno do servidor.",
     });
   }
 };

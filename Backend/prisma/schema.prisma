@@ -8,24 +8,27 @@ datasource db {
 }
 
 model Invoice { 
-  id                     String        @id @default(cuid())
-  user_id                String? 
-  price                  Int
-  order_nsu              String        @unique
-  invoice_slug           String?       @unique
-  transaction_nsu        String?       @unique
-  payment_url            String        @unique
-  receipt_url            String?
-  ticket                 Ticket?
-  customer_name          String
-  customer_cpf           String
-  customer_phone_number  String
-  customer_email         String
-  created_at             DateTime      @default(now())
-  updated_at             DateTime      @updatedAt
-  payment_status         PaymentStatus @default(PENDING)
+  id                       String        @id @default(cuid())
+  user_id                  String? 
+  price                    Int
+  order_nsu                String        @unique
+  invoice_slug             String?       @unique
+  transaction_nsu          String?       @unique
+  payment_url              String        @unique
+  receipt_url              String?
+  ticket                   Ticket?
+  voucher                  Voucher?
+  special_ticket_type_id   String?
+  customer_name            String
+  customer_cpf             String
+  customer_phone_number    String
+  customer_email           String
+  created_at               DateTime      @default(now())
+  updated_at               DateTime      @updatedAt
+  payment_status           PaymentStatus @default(PENDING)
 
-  user                   User? @relation(fields: [user_id], references: [id]) 
+  user                   User? @relation(fields: [user_id], references: [id])
+  specialTicketType      SpecialTicketType? @relation(fields: [special_ticket_type_id], references: [id])
 }
 
 enum PaymentStatus {
@@ -43,9 +46,34 @@ model Ticket {
   confirmation_id    String       @unique
   customer_cpf       String       @unique
   invoice_id         String       @unique
+  voucher_id         String?      @unique
   ticket_status      TicketStatus @default(VALID)
+
+  voucher            Voucher? @relation(fields: [voucher_id], references: [id])
   invoice            Invoice @relation(fields: [invoice_id], references: [id])
   user               User @relation(fields: [user_id], references: [id])
+}
+
+model Voucher {
+  id                      String @id @default(cuid())
+  complimentary_code      String
+  used_at                 DateTime?
+  ticket                  Ticket?
+  used_by_invoice_id      String @unique
+  special_ticket_type_id  String
+
+  invoice                 Invoice? @relation(fields: [used_by_invoice_id], references: [id])
+  specialTicketType       SpecialTicketType @relation(fields: [special_ticket_type_id], references: [id])
+}
+
+model SpecialTicketType {
+  id                    String @id @default(cuid())
+  name                  String
+  slug                  String @unique
+  voucher               Voucher[]
+  invoice               Invoice[]
+  description           String?
+  percentage_discount   Int?
 }
 
 enum TicketStatus {
