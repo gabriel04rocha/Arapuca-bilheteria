@@ -125,7 +125,7 @@ export default function Home() {
           ticketLote: ticketInfo.lote,
           ticketPrice: ticketInfo.preco,
 
-          djId: "Caio",
+          djId: "Panther",
         },
         {
           withCredentials: true,
