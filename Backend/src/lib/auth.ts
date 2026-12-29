@@ -1,10 +1,9 @@
-import { betterAuth, email } from "better-auth";
+import { betterAuth } from "better-auth";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { prisma } from "./prisma.js";
 import { env } from "../config/env.js";
-import { admin as adminPlugin, emailOTP } from "better-auth/plugins";
-import { ac, user, admin, systemUser } from "../config/permissions.js";
-import { sendVerificationEmail } from "../Services/emailService.js";
+import { admin as adminPlugin } from "better-auth/plugins";
+import { ac, user, admin } from "../config/permissions.js";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -15,25 +14,9 @@ export const auth = betterAuth({
 
   trustedOrigins: env.trustedOrigins,
 
-  advanced: {
-    trustedProxyHeaders: true,
-  },
-
   emailAndPassword: {
     enabled: true,
-    // requireEmailVerification: true,
   },
-
-  // user: {
-  //   additionalFields: {
-  //     cpf: {
-  //       type: "string",
-  //       required: true,
-  //       input: true,
-  //       fieldName: "cpf",
-  //     },
-  //   },
-  // },
 
   basePath: "/auth",
 
@@ -41,16 +24,8 @@ export const auth = betterAuth({
     adminPlugin({
       ac,
       roles: {
-        systemUser,
         user,
         admin,
-      },
-    }),
-    emailOTP({
-      async sendVerificationOTP({ email, otp, type }) {
-        if (type === "email-verification") {
-          sendVerificationEmail(email, otp);
-        }
       },
     }),
   ],

@@ -1,18 +1,8 @@
 import crypto from "crypto";
 import shortid from "shortid";
 import { prisma } from "../src/lib/prisma.js";
-import { auth } from "../src/lib/auth.js";
 
 async function main() {
-  const user = await auth.api.createUser({
-    body: {
-      name: "Gabriel Rocha",
-      email: "gabriel04asr@gmail.com",
-      password: "FLSPAXGabss123",
-      role: "admin",
-    },
-  });
-
   const tickets = [
     {
       name: "Gabriel Rocha",
@@ -20,7 +10,7 @@ async function main() {
       phone: "61982403742",
       email: "gabriel.teste@example.com",
       price: 1000,
-      payment_status: "PAID",
+      paymentConfirmed: true,
     },
     {
       name: "Lucas Teste",
@@ -28,7 +18,7 @@ async function main() {
       phone: "61987654321",
       email: "lucas.teste@example.com",
       price: 1000,
-      payment_status: "PENDING",
+      paymentConfirmed: false,
     },
     {
       name: "Mariana Teste",
@@ -36,7 +26,7 @@ async function main() {
       phone: "61991234567",
       email: "mariana.souza@example.com",
       price: 1000,
-      payment_status: "PAID",
+      paymentConfirmed: true,
     },
     {
       name: "Pedro Henrique",
@@ -44,7 +34,7 @@ async function main() {
       phone: "61999876543",
       email: "pedro.henrique@example.com",
       price: 1000,
-      payment_status: "PENDING",
+      paymentConfirmed: false,
     },
     {
       name: "Ana Clara Teste",
@@ -52,7 +42,7 @@ async function main() {
       phone: "61992345678",
       email: "ana.clara@example.com",
       price: 1000,
-      payment_status: "CANCELLED",
+      paymentConfirmed: true,
     },
     {
       name: "Rafael Teste",
@@ -60,7 +50,7 @@ async function main() {
       phone: "61993456789",
       email: "rafael.teste@example.com",
       price: 1000,
-      payment_status: "PAID",
+      paymentConfirmed: false,
     },
     {
       name: "Juliana Teste",
@@ -68,7 +58,7 @@ async function main() {
       phone: "61994567890",
       email: "juliana.teste@example.com",
       price: 1000,
-      payment_status: "PAID",
+      paymentConfirmed: true,
     },
     {
       name: "Matheus Teste",
@@ -76,7 +66,7 @@ async function main() {
       phone: "61995678901",
       email: "matheus.teste@example.com",
       price: 1000,
-      payment_status: "PENDING",
+      paymentConfirmed: false,
     },
     {
       name: "Beatriz Ferreira",
@@ -84,7 +74,7 @@ async function main() {
       phone: "61996789012",
       email: "beatriz.teste@example.com",
       price: 1000,
-      payment_status: "PAID",
+      paymentConfirmed: true,
     },
     {
       name: "João Victor Teste",
@@ -92,48 +82,38 @@ async function main() {
       phone: "61997890123",
       email: "joao.victor@example.com",
       price: 1000,
-      payment_status: "PENDING",
+      paymentConfirmed: false,
     },
   ];
 
   for (const data of tickets) {
-    const userData = await auth.api.createUser({
-      body: {
-        name: data.name,
-        email: data.email,
-        password: data.cpf,
-        role: "client",
-      },
-    });
-
     const invoice = await prisma.invoice.create({
       data: {
         price: data.price,
-        user_id: userData.user.id,
-        order_nsu: shortid.generate(),
-        customer_name: data.name,
-        customer_cpf: data.cpf,
-        customer_phone_number: data.phone,
-        customer_email: data.email,
-        payment_url: "https://testing.com.br/" + data.cpf,
-        payment_status: "PAID",
+        orderNsu: shortid.generate(),
+        customerName: data.name,
+        customerCPF: data.cpf,
+        customerPhoneNumber: data.phone,
+        customerEmail: data.email,
 
-        ...(data.payment_status === "PAID" && {
-          invoice_slug: `invoice-${shortid.generate()}`,
-          transaction_nsu: crypto.randomUUID(),
-          receipt_url: `https://example.com/receipt/${shortid.generate()}`,
+        paymentConfirmed: data.paymentConfirmed,
+
+        ...(data.paymentConfirmed && {
+          invoiceSlug: `invoice-${shortid.generate()}`,
+          transactionNsu: crypto.randomUUID(),
+          receiptUrl: `https://example.com/receipt/${shortid.generate()}`,
 
           ticket: {
             create: {
-              confirmation_id: crypto
-                .randomBytes(6)
-                .toString("hex")
-                .toUpperCase()
-                .match(/.{1,4}/g)!
-                .join("-"),
-              ticket_status: "VALID",
-              user_id: userData.user.id,
-              customer_cpf: data.cpf,
+              confirmationId:
+                "ARAPUCA-" +
+                crypto
+                  .randomBytes(6)
+                  .toString("hex")
+                  .toUpperCase()
+                  .match(/.{1,4}/g)!
+                  .join("-"),
+              valid: true,
             },
           },
         }),
@@ -147,7 +127,7 @@ async function main() {
     console.log(
       `Invoice criada: ${invoice.id} | ` +
         `${data.name} | ` +
-        `Pagamento: ${data.payment_status === "PAID" ? "CONFIRMADO" : "PENDENTE"} | ` +
+        `Pagamento: ${data.paymentConfirmed ? "CONFIRMADO" : "PENDENTE"} | ` +
         `Ticket: ${invoice.ticket ? "CRIADO" : "NÃO CRIADO"}`,
     );
   }

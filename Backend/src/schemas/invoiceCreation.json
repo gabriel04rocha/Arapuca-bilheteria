@@ -19,21 +19,6 @@
     "userPhone": {
       "description": "The buyer's phone number.",
       "type": "string"
-    },
-    "ticketType": {
-      "description": "The type of the ticket",
-      "type": "string"
-    },
-    "ticketLote": {
-      "description": "The batch of the ticket",
-      "type": "string"
-    },
-    "ticketPrice": {
-      "description": "The price of the ticket",
-      "type": "integer"
-    },
-    "djId": {
-      "type": "string"
     }
   },
   "required": ["userName", "userEmail", "userCPF", "userPhone"]

@@ -8,14 +8,18 @@ body {
   min-height: 100vh !important;
 
   background: #000000;
+  background: linear-gradient(
+    46deg,
+    rgba(0, 0, 0, 1) 41%,
+    rgba(196, 16, 16, 1) 100%,
+    rgba(0, 0, 0, 1) 0%
+  ) !important;
 
   background-size: cover;
 
   background-repeat: repeat, no-repeat !important;
 
   background-attachment: fixed !important;
-
-  background-image: url("../../public/background.webp");
 }
 
 @theme {
@@ -93,7 +97,7 @@ body::before {
   z-index: 1;
 }
 
-/* .slice {
+.slice {
   min-width: 0;
   width: 100%;
   box-sizing: border-box;
@@ -105,7 +109,7 @@ body::before {
   border-image-slice: 50 fill;
   border-image-width: 50px;
   border-image-repeat: stretch;
-} */
+}
 
 .wrap {
   max-width: 1500px;
@@ -153,6 +157,10 @@ body::before {
 }
 
 /* ---------- Stat row ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
 .stat {
   padding: 22px 12px;
   text-align: center;

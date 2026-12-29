@@ -35,8 +35,8 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
-  title: "Virada Grove - Bilheteria",
-  description: "Ingressos para a maior festa do ano!",
+  title: "ARAPUCA - Bilheteria",
+  description: "Ingressos para a apresentação ao vivo da Arapuca.",
 };
 
 export default function RootLayout({
