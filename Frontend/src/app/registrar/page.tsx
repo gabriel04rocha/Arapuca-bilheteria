@@ -118,6 +118,8 @@ export default function loginPage() {
         }
       }
     }
+
+    window.location.replace("/");
   };
 
   // const validateCPF = (cpf: string) => {
