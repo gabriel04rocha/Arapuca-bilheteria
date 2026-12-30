@@ -174,9 +174,9 @@ export default function Home() {
 
       setUser(session?.user);
 
-      if (loggedIn && !session?.user.emailVerified) {
-        setOpenDialog(true);
-      }
+      // if (loggedIn && !session?.user.emailVerified) {
+      //   setOpenDialog(true);
+      // }
     };
 
     checkAuth();
