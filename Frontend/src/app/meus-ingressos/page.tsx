@@ -10,13 +10,23 @@ import {
   AlertDescription,
 } from "@/components/ui/alert";
 import Loading from "../components/loading";
+import QRcode from "qrcode";
+
+type userTickets = {
+  ticket_status: "VALID" | "CANCELLED" | "USED" | "EXPIRED";
+  confirmation_id: string;
+  invoice: {
+    selected_ticket_type: string;
+  };
+};
 
 export default function myTicketsPage() {
   const [alertSwitch, setAlertSwitch] = useState(false);
   const [isAlertVisible, setIsAlertVisible] = useState(false);
-  // const [userTickets, setUserTickets] = useState < userTickets > []();
   const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(true);
+  const [userTickets, setUserTickets] = useState<userTickets[]>([]);
+  const [userCodes, setUserCodes] = useState<String[]>();
   const [isLeaving, setIsLeaving] = useState(false);
   const [alertType, setAlertType] = useState<
     "destructive" | "default" | null | undefined
@@ -41,7 +51,7 @@ export default function myTicketsPage() {
         return;
       }
 
-      console.log(userSession);
+      setLoading(false);
 
       return userSession;
     };
@@ -50,18 +60,30 @@ export default function myTicketsPage() {
       const userSession = await checkAuth();
 
       try {
-        const userTickets = await axios.get(
+        const tickets = await axios.get(
           `${process.env.NEXT_PUBLIC_API_URL}/user-tickets?userId=${userSession?.data?.user.id}`,
           { withCredentials: true },
         );
 
-        console.log(userTickets.data);
+        setUserTickets(tickets.data);
+
+        const userCodesList: String[] = [];
+
+        for (let ticket of tickets.data) {
+          await QRcode.toDataURL(ticket.confirmation_id).then((data) =>
+            userCodesList.push(data),
+          );
+        }
+
+        setUserCodes(userCodesList);
       } catch (error) {
         if (axios.isAxiosError(error)) {
           switch (error.name) {
             case "TICKETS_NOT_FOUND":
+              console.log("erro tickets");
               break;
             case "INTERNAL_SERVER_ERROR":
+              console.log("erro internal");
               break;
           }
         }
@@ -69,7 +91,7 @@ export default function myTicketsPage() {
     };
 
     fetchUserTickets();
-  });
+  }, []);
 
   useEffect(() => {
     const exitTimer = setTimeout(() => {
@@ -104,21 +126,34 @@ export default function myTicketsPage() {
           </div>
         </div>
       </div>
-      <div className="flex flex-col gap-5 w-[90%] max-">
+      <div className="flex flex-col gap-5 w-[90%]">
         <div>
           <p className="text-white text-[50px] text-center">Meus Ingressos</p>
         </div>
-        <div className="flex flex-col justify-center items-centergap-5 w-full">
-          <div className="bg-white/50 rounded-lg p-6">
-            <div className="flex flex-col justify-center items-center">
-              <img src="logo.png" alt="" className="w-[40%]" />
-              <p className="text-center text-[35px]">Arapuca Desande</p>
-            </div>
-            <div className="flex flex-col justify-center items-center gap-0">
-              <img src="frame 16.png" alt="" />
-              <p className="text-[160%]">ARAP-1234</p>
-            </div>
-          </div>
+        <div className="flex flex-col justify-center items-center gap-5 w-full">
+          {userTickets?.map((ticket, index) => {
+            return (
+              <div className="bg-white rounded-lg p-6 gap-3">
+                <div className="flex flex-col justify-center items-center">
+                  <img src="logo.png" alt="" className="w-[40%]" />
+                  <p className="text-center text-[300%] text-black">
+                    Virada Grove
+                  </p>
+                </div>
+                <div className="flex flex-col justify-center items-center gap-3">
+                  <p className="text-center text-[150%] text-black">
+                    {ticket.invoice.selected_ticket_type}
+                  </p>
+                  <div className="flex flex-col justify-center items-center">
+                    <img src={userCodes?.[index].toString()} alt="" />
+                    <p className="text-[160%] text-black">
+                      {ticket.confirmation_id}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
       {isAlertVisible && (

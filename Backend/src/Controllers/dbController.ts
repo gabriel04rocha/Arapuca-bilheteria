@@ -118,8 +118,6 @@ export const getUserTickets = async (
   reply: FastifyReply,
 ) => {
   try {
-    console.log(request.query.userId);
-
     const userTickets = await getTicketsByUserId(request.query.userId);
     return reply.code(200).send(userTickets);
   } catch (error) {
@@ -138,7 +136,7 @@ export const getUserTickets = async (
     );
     return reply.code(500).send({
       name: "INTERNAL_SERVER_ERROR",
-      message: "Houve um erro interno do servidor.",
+      message: "Houve um erro interno do servidor: " + error,
     });
   }
 };

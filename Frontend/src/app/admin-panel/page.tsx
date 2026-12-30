@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import axios from "axios";
+import { authClient } from "@/src/lib/auth-client";
 
 type SpecialTypeInputs = {
   name: string;
@@ -81,7 +82,19 @@ export default function AdminPanel() {
   };
 
   useEffect(() => {
+    const checkAuth = async () => {
+      const userSession = await authClient.getSession();
+
+      if (!userSession || userSession.data?.user.role !== "admin") {
+        window.location.replace("/");
+        return;
+      }
+      return userSession;
+    };
+
     async function getSpecialTicketTypes() {
+      checkAuth();
+
       try {
         const data = await axios.get(
           `${process.env.NEXT_PUBLIC_API_URL}/all-special-ticket-types`,
