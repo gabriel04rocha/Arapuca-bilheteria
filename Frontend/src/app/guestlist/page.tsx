@@ -24,7 +24,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import TicketValidationComponent from "../components/TicketValidationComponent";
+// import TicketValidationComponent from "../components/TicketValidationComponent";
+import { Scanner } from "@yudiel/react-qr-scanner";
+import { toast } from "@/components/ui/toast";
 
 export default function guestListPage() {
   const [userEmail, setUserEmail] = useState("");
@@ -48,7 +50,7 @@ export default function guestListPage() {
     phone: string;
   };
 
-  async function handleSubmitToParent(data: { confirmationID: string }) {
+  async function handleScan(data: { confirmationID: string }) {
     await axios
       .post(
         `${process.env.NEXT_PUBLIC_API_URL}/validate-ticket`,
@@ -271,6 +273,17 @@ export default function guestListPage() {
         </div>
         <div className="flex flex-col gap-4">
           <h1 className="text-[40px]">Lista de convidados</h1>
+          <Button
+            className="text-[160%] p-5"
+            onClick={() => {
+              toast.add({
+                type: "error",
+                description: "Erro na leitura do código.",
+              });
+            }}
+          >
+            testar Toast
+          </Button>
           <Dialog>
             <DialogTrigger>
               <Button className="text-[160%] p-5">Validar Ingresso</Button>
@@ -285,8 +298,20 @@ export default function guestListPage() {
                   festa.
                 </DialogDescription>
               </DialogHeader>
-              <TicketValidationComponent
+              {/* <TicketValidationComponent
                 submitToParent={handleSubmitToParent}
+              /> */}
+              <Scanner
+                onScan={(result) => handleScan(result)}
+                constraints={{
+                  facingMode: "environment",
+                }}
+                onError={() =>
+                  toast.add({
+                    type: "error",
+                    description: "Erro na leitura do código.",
+                  })
+                }
               />
             </DialogContent>
           </Dialog>
