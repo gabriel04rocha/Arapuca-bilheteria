@@ -59,10 +59,10 @@ export default function loginPage() {
       // callbackURL: `${process.env.NEXT_PUBLIC_FRONTEND_URL}`,
     });
 
-    const { data, error } = await authClient.emailOtp.sendVerificationOtp({
-      email: formData.email,
-      type: "email-verification",
-    });
+    // const { data, error } = await authClient.emailOtp.sendVerificationOtp({
+    //   email: formData.email,
+    //   type: "email-verification",
+    // });
 
     if (signUpError) {
       switch (signUpError.code) {
@@ -87,7 +87,36 @@ export default function loginPage() {
     let params = new URLSearchParams(document.location.search);
 
     if (params.get("with_pending")) {
-      window.location.replace("/verifique-o-email?with_pending=true");
+      // window.location.replace("/verifique-o-email?with_pending=true");
+      try {
+        const response = await axios.get(
+          `${process.env.NEXT_PUBLIC_API_URL}/pagamento-pendente`,
+          {
+            withCredentials: true,
+          },
+        );
+
+        window.location.replace(response.data.paymentLink);
+
+        return;
+      } catch (e) {
+        console.log(e);
+        if (axios.isAxiosError(e)) {
+          if (e.response?.status == 403) {
+            setAlertSwitch(!alertSwitch);
+            setErrorMessage(
+              "Houve um erro ao fazer a busca do seu pedido. Tente novamente.",
+            );
+            setIsAlertVisible(true);
+          }
+
+          setAlertSwitch(!alertSwitch);
+          setErrorMessage(
+            "Houve um erro interno do servidor. Por favor, contate um desenvolvedor.",
+          );
+          setIsAlertVisible(true);
+        }
+      }
     }
   };
 
