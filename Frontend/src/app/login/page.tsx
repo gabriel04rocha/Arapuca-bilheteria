@@ -72,14 +72,14 @@ export default function loginPage() {
     let params = new URLSearchParams(document.location.search);
 
     if (params.get("with_pending")) {
-      if (!data?.user.emailVerified) {
-        const { data, error } = await authClient.emailOtp.sendVerificationOtp({
-          email: formData.email,
-          type: "email-verification",
-        });
+      // if (!data?.user.emailVerified) {
+      //   const { data, error } = await authClient.emailOtp.sendVerificationOtp({
+      //     email: formData.email,
+      //     type: "email-verification",
+      //   });
 
-        window.location.replace("/verifique-o-email?with_pending=true");
-      }
+      //   window.location.replace("/verifique-o-email?with_pending=true");
+      // }
       try {
         const response = await axios.get(
           `${process.env.NEXT_PUBLIC_API_URL}/pagamento-pendente`,
