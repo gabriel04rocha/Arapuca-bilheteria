@@ -12,7 +12,6 @@ import type { infinitePayCallbackData } from "../types/infinitePayTypes.js";
 import crypto from "crypto";
 import { AppError } from "../errors/AppError.js";
 import { FastifyReply, FastifyRequest } from "fastify";
-import { sendEmailToBuyer } from "../Services/emailService.js";
 import { EmailSendingError } from "../errors/EmailSendingError.js";
 import { auth } from "../lib/auth.js";
 import { fromNodeHeaders } from "better-auth/node";

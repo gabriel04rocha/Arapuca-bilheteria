@@ -9,12 +9,11 @@ import { AppError } from "../errors/AppError.js";
 import { DbError } from "../errors/DbError.js";
 import crypto from "node:crypto";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
-import { SpecialTicketType } from "@prisma/client";
 
 export const createInvoice = async (
   data: userReceivedInfo,
-  paymentLink?: string,
   orderNsu?: string,
+  paymentLink?: string,
   userId?: string,
 ) => {
   try {
