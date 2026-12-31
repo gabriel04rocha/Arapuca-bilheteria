@@ -28,24 +28,24 @@ type SpecialTypeInputs = {
   discount: number;
 };
 
-type VoucherTicketInput = {
+type ticketsInfo = {
   specialTypeSelected: string;
-  voucherQuantity: number;
+  ticketPrice: number;
+  ticketQuantity: number | null;
+  ticketTenantsInfo: ticketTenantInfo[];
 };
 
-type complimentaryTicketInfo = {
+type ticketTenantInfo = {
   name: string;
   phoneNumber: string;
   cpf: string;
   email: string;
-};
-
-type complimentaryFormValues = {
-  tickets: complimentaryTicketInfo[];
+  ticketPrice: number;
 };
 
 export default function AdminPanel() {
   const [checked, setChecked] = useState(false);
+  const [namedChecked, setNamedChecked] = useState(false);
   const [specialTicketList, setSpecialTicketList] = useState<
     SpecialTypeInputs[]
   >([]);
@@ -57,25 +57,23 @@ export default function AdminPanel() {
   } = useForm<SpecialTypeInputs>();
 
   const {
-    control: voucherControl,
-    handleSubmit: voucherHandleSubmit,
+    register: ticketRegister,
+    handleSubmit: ticketHandleSubmit,
+    control: ticketControl,
+    reset: ticketReset,
     formState: { errors: voucherErrors },
-  } = useForm<VoucherTicketInput>();
-
-  const {
-    register: complimentaryRegister,
-    handleSubmit: complimentaryHandleSubmit,
-    control: complimentaryControl,
-    formState: { errors: complimentaryErrors },
-  } = useForm<complimentaryFormValues>({
+  } = useForm<ticketsInfo>({
     defaultValues: {
-      tickets: [{ name: "", email: "", phoneNumber: "", cpf: "" }],
+      specialTypeSelected: "",
+      ticketPrice: 0,
+      ticketQuantity: null,
+      ticketTenantsInfo: [],
     },
   });
 
   const { fields, append, remove } = useFieldArray({
-    control: complimentaryControl,
-    name: "tickets",
+    control: ticketControl,
+    name: "ticketTenantsInfo",
   });
 
   const specialTypesOnSubmit: SubmitHandler<SpecialTypeInputs> = async (
@@ -98,25 +96,21 @@ export default function AdminPanel() {
     } catch (error) {} // {{ VERIFICAR }} implementar tratamento de erros
   };
 
-  const voucherTicketOnSubmit: SubmitHandler<VoucherTicketInput> = async (
-    data,
-  ) => {
+  const onSubmitTicket: SubmitHandler<ticketsInfo> = async (data) => {
     try {
       await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/create-vouchers`,
-        {
-          selected: data.specialTypeSelected,
-          voucherQuantity: data.voucherQuantity,
-        },
+        `${process.env.NEXT_PUBLIC_API_URL}/create-tickets`,
+        data,
         { withCredentials: true },
       );
     } catch (error) {} // {{ VERIFICAR }} implementar tratamento de erros
-  };
-
-  const onSubmitComplimentary: SubmitHandler<complimentaryFormValues> = async (
-    data,
-  ) => {
     console.log(data);
+
+    ticketReset({
+      specialTypeSelected: "",
+      ticketPrice: 0,
+      ticketQuantity: 0,
+    });
   };
 
   useEffect(() => {
@@ -209,10 +203,13 @@ export default function AdminPanel() {
           </form>
         </div>
         <div>
-          <form onSubmit={voucherHandleSubmit(voucherTicketOnSubmit)}>
+          <form
+            onSubmit={ticketHandleSubmit(onSubmitTicket)}
+            className="flex flex-col gap-4"
+          >
             <Controller
               name="specialTypeSelected"
-              control={voucherControl}
+              control={ticketControl}
               rules={{
                 required: true,
               }}
@@ -246,139 +243,164 @@ export default function AdminPanel() {
                 </Field>
               )}
             />
-            <Controller
-              name="voucherQuantity"
-              control={voucherControl}
-              rules={{
-                required: true,
-              }}
-              render={({ field, fieldState }) => (
-                <Field
-                  className="flex flex-col gap-1"
-                  data-invalid={fieldState.invalid}
-                >
-                  <FieldLabel className="text-[16px]">
-                    Quantos vouchers você quer gerar para esse tipo de ingresso?
-                  </FieldLabel>
-                  <Input
-                    type="number"
-                    min={1}
-                    name={field.name}
-                    ref={field.ref}
-                    onBlur={field.onBlur}
-                    value={field.value ?? ""}
-                    onChange={(e) => field.onChange(Number(e.target.value))}
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
             <Field>
               <FieldLabel>Gerar cortesias nomeadas</FieldLabel>
               <Input
                 type="checkbox"
-                onChange={(data) => setChecked(data.target.checked)}
+                onChange={(data) => setNamedChecked(data.target.checked)}
               />
             </Field>
-            <Button type="submit">Gerar cortesia</Button>
-          </form>
-
-          <form
-            onSubmit={complimentaryHandleSubmit(onSubmitComplimentary)}
-            className="flex flex-col gap-4"
-          >
-            {fields.map((field, index) => {
-              // {{ VERIFICAR }} Os campos ficam disponíveis para edição sempre, até o usuário clicar em enviar. Deve ser possível salvar e trancar os campos individualmente.
-              const ticketErrors = complimentaryErrors.tickets?.[index];
-
-              return (
-                <div key={field.id}>
-                  <div className="flex flex-row gap-3">
-                    <span>Titular #{index + 1}</span>
-                    {fields.length > 1 && (
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => remove(index)}
-                      >
-                        Remover
-                      </Button>
+            {!namedChecked && (
+              <Controller
+                name="ticketQuantity"
+                control={ticketControl}
+                rules={{
+                  required: true,
+                }}
+                render={({ field, fieldState }) => (
+                  <Field
+                    className="flex flex-col gap-1"
+                    data-invalid={fieldState.invalid}
+                  >
+                    <FieldLabel className="text-[16px]">
+                      Quantos vouchers você quer gerar para esse tipo de
+                      ingresso?
+                    </FieldLabel>
+                    <Input
+                      type="number"
+                      min={1}
+                      name={field.name}
+                      ref={field.ref}
+                      onBlur={field.onBlur}
+                      value={field.value ?? ""}
+                      onChange={(e) => field.onChange(Number(e.target.value))}
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
                     )}
-                  </div>
-                  <Field>
-                    <FieldLabel>Nome</FieldLabel>
-                    <Input
-                      type="text"
-                      {...complimentaryRegister(`tickets.${index}.name`, {
-                        required: "Este campo é necessário!",
-                      })}
-                      placeholder="Nome do proprietário da cortesia"
-                    />
                   </Field>
-                  {ticketErrors?.name && (
-                    <span>{ticketErrors.name.message}</span>
-                  )}
-                  <Field>
-                    <FieldLabel>E-mail</FieldLabel>
-                    <Input
-                      type="text"
-                      {...complimentaryRegister(`tickets.${index}.email`, {
-                        required: "Este campo é necessário!",
-                      })}
-                      placeholder="Email do proprietário da cortesia"
-                    />
-                  </Field>
-                  {ticketErrors?.email && (
-                    <span>{ticketErrors.email.message}</span>
-                  )}
-                  <Field>
-                    <FieldLabel>CPF</FieldLabel>
-                    <Input
-                      type="text"
-                      {...complimentaryRegister(`tickets.${index}.cpf`, {
-                        required: "Este campo é necessário!",
-                      })}
-                      placeholder="CPF do proprietário da cortesia"
-                    />
-                  </Field>
-                  {ticketErrors?.email && (
-                    <span>{ticketErrors.email.message}</span>
-                  )}
-                  <Field>
-                    <FieldLabel>Número de telefone</FieldLabel>
-                    <Input
-                      type="text"
-                      {...complimentaryRegister(
-                        `tickets.${index}.phoneNumber`,
-                        {
-                          required: "Este campo é necessário!",
-                        },
-                      )}
-                      placeholder="Número do proprietário da cortesia"
-                    />
-                  </Field>
-                  {ticketErrors?.phoneNumber && (
-                    <span>{ticketErrors.phoneNumber.message}</span>
-                  )}
-                </div>
-              );
-            })}
+                )}
+              />
+            )}
+            {namedChecked && (
+              <div>
+                {fields.map((field, index) => {
+                  // {{ VERIFICAR }} Os campos ficam disponíveis para edição sempre, até o usuário clicar em enviar. Deve ser possível salvar e trancar os campos individualmente.
+                  const ticketErrors = voucherErrors.ticketTenantsInfo?.[index];
 
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() =>
-                  append({ name: "", email: "", phoneNumber: "", cpf: "" })
-                }
-                className="text-black"
-              >
-                Adicionar mais um titular
-              </Button>
-            </div>
+                  return (
+                    <div key={field.id}>
+                      <div className="flex flex-row gap-3">
+                        <span>Titular #{index + 1}</span>
+                        {fields.length > 1 && (
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => remove(index)}
+                          >
+                            Remover
+                          </Button>
+                        )}
+                      </div>
+                      <Field>
+                        <FieldLabel>Nome</FieldLabel>
+                        <Input
+                          type="text"
+                          {...ticketRegister(
+                            `ticketTenantsInfo.${index}.name`,
+                            {
+                              required: "Este campo é necessário!",
+                            },
+                          )}
+                          placeholder="Nome do proprietário da cortesia"
+                        />
+                      </Field>
+                      {ticketErrors?.name && (
+                        <span>{ticketErrors.name.message}</span>
+                      )}
+                      <Field>
+                        <FieldLabel>E-mail</FieldLabel>
+                        <Input
+                          type="text"
+                          {...ticketRegister(
+                            `ticketTenantsInfo.${index}.email`,
+                            {
+                              required: "Este campo é necessário!",
+                            },
+                          )}
+                          placeholder="Email do proprietário da cortesia"
+                        />
+                      </Field>
+                      {ticketErrors?.email && (
+                        <span>{ticketErrors.email.message}</span>
+                      )}
+                      <Field>
+                        <FieldLabel>CPF</FieldLabel>
+                        <Input
+                          type="text"
+                          {...ticketRegister(`ticketTenantsInfo.${index}.cpf`, {
+                            required: "Este campo é necessário!",
+                          })}
+                          placeholder="CPF do proprietário da cortesia"
+                        />
+                      </Field>
+                      {ticketErrors?.email && (
+                        <span>{ticketErrors.email.message}</span>
+                      )}
+                      <Field>
+                        <FieldLabel>Número de telefone</FieldLabel>
+                        <Input
+                          type="text"
+                          {...ticketRegister(
+                            `ticketTenantsInfo.${index}.phoneNumber`,
+                            {
+                              required: "Este campo é necessário!",
+                            },
+                          )}
+                          placeholder="Número do proprietário da cortesia"
+                        />
+                      </Field>
+                      {ticketErrors?.phoneNumber && (
+                        <span>{ticketErrors.phoneNumber.message}</span>
+                      )}
+                      <Field>
+                        <FieldLabel>Preço pago no ingresso</FieldLabel>
+                        <Input
+                          type="number"
+                          {...ticketRegister(
+                            `ticketTenantsInfo.${index}.ticketPrice`,
+                            {
+                              required: "Este campo é necessário!",
+                            },
+                          )}
+                          placeholder="preço do ingresso"
+                        />
+                      </Field>
+                      {ticketErrors?.ticketPrice && (
+                        <span>{ticketErrors.ticketPrice.message}</span>
+                      )}
+                    </div>
+                  );
+                })}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() =>
+                    append({
+                      name: "",
+                      email: "",
+                      phoneNumber: "",
+                      cpf: "",
+                      ticketPrice: 0,
+                    })
+                  }
+                  className="text-black"
+                >
+                  Adicionar mais um titular
+                </Button>
+              </div>
+            )}
             <Button type="submit">Enviar</Button>
           </form>
         </div>
