@@ -47,12 +47,12 @@ model Ticket {
   user_id            String       
   confirmation_id    String       @unique
   customer_cpf       String       @unique
-  invoice_id         String?      @unique
+  invoice_id         String      @unique
   voucher_id         String?      @unique
   ticket_status      TicketStatus @default(VALID)
 
   voucher            Voucher? @relation(fields: [voucher_id], references: [id])
-  invoice            Invoice? @relation(fields: [invoice_id], references: [id])
+  invoice            Invoice @relation(fields: [invoice_id], references: [id])
   user               User @relation(fields: [user_id], references: [id])
 }
 
