@@ -104,7 +104,7 @@ export default function Home() {
           userEmail: userData.email.trim().toLowerCase(),
           userCPF: userData.cpf.replace(/\D/g, ""),
           userPhone: userData.phone,
-          ticketPrice: 12000,
+          ticketPrice: 10000,
           djId: "Panther",
         },
         {
