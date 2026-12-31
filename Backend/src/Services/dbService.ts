@@ -1,5 +1,6 @@
 import fastify from "../fastify.js";
 import type {
+  invoiceCreationBasic,
   specialTicketCreation,
   userReceivedInfo,
 } from "../types/internalDataTypes.js";
@@ -10,24 +11,24 @@ import crypto from "node:crypto";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
 
 export const createInvoice = async (
-  payloadData: userReceivedInfo,
-  orderNsu: string,
-  paymentLink: string,
-  userId: string | undefined = undefined,
+  data: userReceivedInfo,
+  paymentLink?: string,
+  orderNsu?: string,
+  userId?: string,
 ) => {
   try {
     await fastify.prisma.invoice.create({
       data: {
-        price: payloadData.ticketPrice, // {{VERIFICAR}} Confia no frontend. Deve pegar as informações da opção cadastrada no banco.
+        price: data.ticketPrice, // {{VERIFICAR}} Confia no frontend. Deve pegar as informações da opção cadastrada no banco.
         user_id: userId,
-        order_nsu: orderNsu,
-        payment_url: paymentLink,
-        customer_name: payloadData.userName,
-        customer_cpf: payloadData.userCPF,
-        customer_phone_number: payloadData.userPhone,
-        customer_email: payloadData.userEmail.trim().toLowerCase(),
+        order_nsu: `${orderNsu}`,
+        payment_url: `${paymentLink}`,
+        customer_name: data.userName,
+        customer_cpf: data.userCPF,
+        customer_phone_number: data.userPhone,
+        customer_email: data.userEmail.trim().toLowerCase(),
         payment_status: "PENDING",
-        voucher_identifier: payloadData.djId,
+        voucher_identifier: data.djId,
       },
     });
   } catch (error) {
@@ -209,10 +210,6 @@ export const getTicketsByUserId = async (userId: string) => {
   const tickets = await fastify.prisma.ticket.findMany({
     where: {
       user_id: userId,
-    },
-    select: {
-      confirmation_id: true,
-      ticket_status: true,
     },
   });
 
@@ -431,4 +428,34 @@ export const createVouchers = async (
   });
 
   return vouchers;
+};
+
+export const createComplimentaryTicket = async (
+  invoiceData: invoiceCreationBasic,
+) => {
+  return await fastify.prisma.$transaction(async (prisma) => {
+    const createdInvoices = await fastify.prisma.invoice.createManyAndReturn({
+      data: invoiceData,
+    });
+
+    const addedInvoiceTicketData = createdInvoices.map((data) => {
+      const confirmationID = crypto
+        .randomBytes(4)
+        .toString("hex")
+        .toUpperCase()
+        .match(/.{1,4}/g)!
+        .join("-");
+
+      return {
+        customer_cpf: data.customer_cpf,
+        invoice_id: data.id,
+        user_id: `${data.user_id}`,
+        confirmation_id: confirmationID,
+      };
+    });
+
+    await fastify.prisma.ticket.createMany({
+      data: addedInvoiceTicketData,
+    });
+  });
 };
