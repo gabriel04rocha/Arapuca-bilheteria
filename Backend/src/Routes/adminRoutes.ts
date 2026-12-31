@@ -36,7 +36,7 @@ function adminRoutes(app: FastifyInstance) {
     createSpecialTicket,
   );
 
-  app.post("/create-vouchers", createVoucherTicket);
+  app.post("/create-tickets", createVoucherTicket);
 
   app.get("/all-complimentary-types", getComplimentaryTypes);
   app.get("/all-special-ticket-types", getSpecialTicketTypes);
