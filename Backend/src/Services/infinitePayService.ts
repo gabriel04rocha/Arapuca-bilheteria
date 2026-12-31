@@ -18,7 +18,7 @@ export async function createPaymentLink(
         items: [
           {
             quantity: 1,
-            price: 12000,
+            price: 10000,
             description: `Ingresso Virada Grove - 4º Lote`, // {{VERIFICAR}} Buscar das opções cadastradas no banco de dados ao invés de confiar no front
           },
         ],
