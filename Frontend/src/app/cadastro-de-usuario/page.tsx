@@ -184,7 +184,7 @@ export default function loginPage() {
                     <SelectContent>
                       <SelectGroup>
                         <SelectItem value="admin">Admin</SelectItem>
-                        <SelectItem value="user">Usuário</SelectItem>
+                        <SelectItem value="systemUser">Usuário</SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
