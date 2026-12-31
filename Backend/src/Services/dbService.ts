@@ -9,6 +9,7 @@ import { AppError } from "../errors/AppError.js";
 import { DbError } from "../errors/DbError.js";
 import crypto from "node:crypto";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
+import { SpecialTicketType } from "@prisma/client";
 
 export const createInvoice = async (
   data: userReceivedInfo,
@@ -432,7 +433,6 @@ export const createVouchers = async (
 
 export const createComplimentaryTicket = async (
   invoiceData: invoiceCreationBasic,
-  specialTicketType: any,
 ) => {
   return await fastify.prisma.$transaction(async (prisma) => {
     const createdInvoices = await fastify.prisma.invoice.createManyAndReturn({
@@ -452,7 +452,6 @@ export const createComplimentaryTicket = async (
         invoice_id: data.id,
         user_id: `${data.user_id}`,
         confirmation_id: confirmationID,
-        voucher_id: specialTicketType.id,
       };
     });
 
