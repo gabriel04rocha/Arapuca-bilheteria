@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/alert";
 import Loading from "../components/loading";
 import QRcode from "qrcode";
+import { toast } from "@/components/ui/toast";
 
 type userTickets = {
   ticket_status: "VALID" | "CANCELLED" | "USED" | "EXPIRED";
@@ -80,10 +81,18 @@ export default function myTicketsPage() {
         if (axios.isAxiosError(error)) {
           switch (error.name) {
             case "TICKETS_NOT_FOUND":
-              console.log("erro tickets");
+              toast.add({
+                type: "error",
+                description:
+                  "Não foi encontrado nenhum ingresso para a conta logada. Entre em contato com um organizador.",
+              });
               break;
             case "INTERNAL_SERVER_ERROR":
-              console.log("erro internal");
+              toast.add({
+                type: "error",
+                description:
+                  "Houve um erro interno. Por faovr, entre em contato com um organizador.",
+              });
               break;
           }
         }
@@ -139,12 +148,21 @@ export default function myTicketsPage() {
                   <p className="text-center text-[300%] text-black">
                     Virada Grove
                   </p>
+                  <p className="text-center text-[100%] text-black/60">
+                    Não compartilhe este ingresso.
+                  </p>
                 </div>
                 <div className="flex flex-col justify-center items-center gap-3">
                   <div className="flex flex-col justify-center items-center">
                     <img src={userCodes?.[index].toString()} alt="" />
                     <p className="text-[160%] text-black">
                       {ticket.confirmation_id}
+                    </p>
+                    <p className="text-[100%] text-black">
+                      Status do ingresso:{" "}
+                      {ticket.ticket_status === "USED"
+                        ? "Usado"
+                        : ticket.ticket_status === "VALID" && "Válido"}
                     </p>
                   </div>
                 </div>

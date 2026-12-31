@@ -35,7 +35,7 @@ export default function guestListPage() {
   const [isAlertVisible, setIsAlertVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [success, setSuccess] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState("");
   const [isLeaving, setIsLeaving] = useState(false);
   const [guests, setGuests] = useState<guestTicketInformation[]>([]);
   const [alertType, setAlertType] = useState<
@@ -68,17 +68,23 @@ export default function guestListPage() {
           axios.isAxiosError(error) &&
           error.response?.data.name == "TICKET_IS_ALREADY_INVALID"
         ) {
-          triggerAlert("Ingresso já invalidado.", "destructive");
+          setError("Ingresso já invalidado.");
+          setTimeout(() => {
+            setError("");
+          }, 2000);
+
           throw error;
         }
-
-        console.log(error.response?.data.name);
 
         if (
           axios.isAxiosError(error) &&
           error.response?.data.name == "TICKET_NOT_FOUND"
         ) {
-          triggerAlert("Ingresso não encontrado.", "destructive");
+          setError("Ingresso não encontrado.");
+          setTimeout(() => {
+            setError("");
+            window.location.reload();
+          }, 2000);
           throw error;
         }
 
@@ -267,6 +273,14 @@ export default function guestListPage() {
         <p className="text-[150%] text-center">
           Ingresso validado com sucesso.
         </p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-red-900 min-h-screen flex justify-center items-center">
+        <p className="text-[150%] text-center">{error}</p>
       </div>
     );
   }
