@@ -26,6 +26,7 @@ export type invoiceCreationBasic = {
   customer_cpf: string;
   customer_email: string;
   customer_phone_number: string;
+  user_id: string;
   payment_status:
     | "PENDING"
     | "CANCELLED"

@@ -211,10 +211,6 @@ export const getTicketsByUserId = async (userId: string) => {
     where: {
       user_id: userId,
     },
-    select: {
-      confirmation_id: true,
-      ticket_status: true,
-    },
   });
 
   if (!tickets) {
@@ -434,10 +430,32 @@ export const createVouchers = async (
   return vouchers;
 };
 
-export const createComplimentaryTicket = async (data: invoiceCreationBasic) => {
+export const createComplimentaryTicket = async (
+  invoiceData: invoiceCreationBasic,
+) => {
   return await fastify.prisma.$transaction(async (prisma) => {
-    await fastify.prisma.invoice.createMany({
-      data,
+    const createdInvoices = await fastify.prisma.invoice.createManyAndReturn({
+      data: invoiceData,
+    });
+
+    const addedInvoiceTicketData = createdInvoices.map((data) => {
+      const confirmationID = crypto
+        .randomBytes(4)
+        .toString("hex")
+        .toUpperCase()
+        .match(/.{1,4}/g)!
+        .join("-");
+
+      return {
+        customer_cpf: data.customer_cpf,
+        invoice_id: data.id,
+        user_id: `${data.user_id}`,
+        confirmation_id: confirmationID,
+      };
+    });
+
+    await fastify.prisma.ticket.createMany({
+      data: addedInvoiceTicketData,
     });
   });
 };

@@ -16,6 +16,8 @@ import {
 } from "../Services/dbService.js";
 import { AppError } from "../errors/AppError.js";
 import { randomInt } from "node:crypto";
+import { auth } from "../lib/auth.js";
+import { fromNodeHeaders } from "better-auth/node";
 
 export type ticketsInfo = {
   specialTypeSelected: string;
@@ -29,7 +31,7 @@ type ticketTenantInfo = {
   phoneNumber: string;
   cpf: string;
   email: string;
-  price: number;
+  ticketPrice: number;
 };
 
 export const sendEmail = async (
@@ -137,6 +139,10 @@ export const createVoucherTicket = async (
   }
 
   try {
+    const user = await auth.api.getSession({
+      headers: fromNodeHeaders(request.headers),
+    });
+
     const specialTicketType = await getTicketTypeBySlug(
       request.body.specialTypeSelected,
     );
@@ -146,28 +152,17 @@ export const createVoucherTicket = async (
       customer_cpf: data.cpf,
       customer_email: data.email,
       customer_phone_number: data.phoneNumber,
+      order_nsu: "not_applicable",
+      payment_url: "not_applicable",
+      user_id: `${user?.user.id}`,
       payment_status: "PAID" as const,
-      price: Number(data.price),
+      price: Number(data.ticketPrice),
     }));
 
     const createdInvoice = await createComplimentaryTicket(invoiceData);
 
-    const ticketData = request.body.ticketTenantsInfo.map((data) => {
-      customer_cpf: data.cpf;
-    });
-
-    const data = codeList.map((code) => ({
-      complimentary_code: code,
-      special_ticket_type_id: `${specialTicketType?.id}`,
-    }));
-
-    const generatedVouchers = await createVouchers(data);
-
-    // const generatedTickets = await creatTicke
-
     return reply.status(201).send({
       message: "Cortesias criadas com sucesso.",
-      vouchers: generatedVouchers,
     });
   } catch (error) {
     if (error instanceof AppError) {
