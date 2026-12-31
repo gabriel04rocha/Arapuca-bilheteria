@@ -11,9 +11,26 @@ import {
   getAllComplimentaryTypes,
   getAllSpecialTicketTypes,
   getTicketTypeBySlug,
+  createInvoice,
+  createComplimentaryTicket,
 } from "../Services/dbService.js";
 import { AppError } from "../errors/AppError.js";
 import { randomInt } from "node:crypto";
+
+export type ticketsInfo = {
+  specialTypeSelected: string;
+  ticketPrice: number;
+  ticketQuantity: number;
+  ticketTenantsInfo: ticketTenantInfo[];
+}; // {{ VERIFICAR }} Trocar export para dentro do arquivo de tipos.
+
+type ticketTenantInfo = {
+  name: string;
+  phoneNumber: string;
+  cpf: string;
+  email: string;
+  price: number;
+};
 
 export const sendEmail = async (
   request: FastifyRequest<{
@@ -83,7 +100,7 @@ export const createSpecialTicket = async (
 
 export const createVoucherTicket = async (
   request: FastifyRequest<{
-    Body: { selected: string; voucherQuantity: number };
+    Body: ticketsInfo;
   }>,
   reply: FastifyReply,
 ) => {
@@ -107,12 +124,37 @@ export const createVoucherTicket = async (
     return `${prefix.toUpperCase()}-${parts.join("-")}`;
   }
 
-  for (let i = 0; i < request.body.voucherQuantity; i++) {
-    codeList.push(generateVoucherCode());
+  if (request.body.ticketQuantity > 1) {
+    for (let i = 0; i < request.body.ticketQuantity; i++) {
+      codeList.push(generateVoucherCode());
+    }
+  }
+
+  if (request.body.ticketTenantsInfo) {
+    for (let i = 0; i < request.body.ticketTenantsInfo.length; i++) {
+      codeList.push(generateVoucherCode());
+    }
   }
 
   try {
-    const specialTicketType = await getTicketTypeBySlug(request.body.selected);
+    const specialTicketType = await getTicketTypeBySlug(
+      request.body.specialTypeSelected,
+    );
+
+    const invoiceData = request.body.ticketTenantsInfo.map((data) => ({
+      customer_name: data.name,
+      customer_cpf: data.cpf,
+      customer_email: data.email,
+      customer_phone_number: data.phoneNumber,
+      payment_status: "PAID" as const,
+      price: Number(data.price),
+    }));
+
+    const createdInvoice = await createComplimentaryTicket(invoiceData);
+
+    const ticketData = request.body.ticketTenantsInfo.map((data) => {
+      customer_cpf: data.cpf;
+    });
 
     const data = codeList.map((code) => ({
       complimentary_code: code,
@@ -120,6 +162,8 @@ export const createVoucherTicket = async (
     }));
 
     const generatedVouchers = await createVouchers(data);
+
+    // const generatedTickets = await creatTicke
 
     return reply.status(201).send({
       message: "Cortesias criadas com sucesso.",
@@ -135,7 +179,7 @@ export const createVoucherTicket = async (
 
     return reply.status(500).send({
       name: "INTERNAL_SERVER_ERROR",
-      message: "Erro interno do servidor",
+      message: "Erro interno do servidor" + error,
     });
   }
 };

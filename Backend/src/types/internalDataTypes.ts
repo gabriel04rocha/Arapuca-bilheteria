@@ -21,6 +21,21 @@ export type userSignupInfo = {
   };
 };
 
+export type invoiceCreationBasic = {
+  customer_name: string;
+  customer_cpf: string;
+  customer_email: string;
+  customer_phone_number: string;
+  payment_status:
+    | "PENDING"
+    | "CANCELLED"
+    | "PAID"
+    | "FAILED"
+    | "EXPIRED"
+    | "REFUNDED";
+  price: number;
+}[];
+
 export type userEmailInfo = {
   email: string;
   confirmationCode: string;

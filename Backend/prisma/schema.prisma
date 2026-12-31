@@ -11,10 +11,10 @@ model Invoice {
   id                       String        @id @default(cuid())
   user_id                  String? 
   price                    Int
-  order_nsu                String        @unique
+  order_nsu                String?       @unique
   invoice_slug             String?       @unique
   transaction_nsu          String?       @unique
-  payment_url              String        @unique
+  payment_url              String?       @unique
   receipt_url              String?
   ticket                   Ticket?
   voucher                  Voucher?
