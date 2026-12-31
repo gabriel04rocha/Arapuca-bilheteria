@@ -46,8 +46,8 @@ export default function myTicketsPage() {
     const checkAuth = async () => {
       const userSession = await authClient.getSession();
 
-      if (!userSession || userSession.data?.user.role !== "admin") {
-        window.location.replace("/");
+      if (!userSession) {
+        window.location.replace("/login");
         return;
       }
 
@@ -57,11 +57,11 @@ export default function myTicketsPage() {
     };
 
     const fetchUserTickets = async () => {
-      const userSession = await checkAuth();
+      await checkAuth();
 
       try {
         const tickets = await axios.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/user-tickets?userId=${userSession?.data?.user.id}`,
+          `${process.env.NEXT_PUBLIC_API_URL}/user-tickets`,
           { withCredentials: true },
         );
 
@@ -119,18 +119,18 @@ export default function myTicketsPage() {
 
   return (
     <div className="flex gap-6 flex-col items-center justify-center">
-      <div className="w-[90% flex items-center justify-center">
+      <div className="w-[90%] max-h-[80px] flex items-center justify-start pt-10">
         <div className="flex gap-10 flex-col p-6">
-          <div className="w-[25%]">
-            <img src="logo.png" alt="" />
-          </div>
+          <a href="/">
+            <img src="logo.png" alt="" width="150px" />
+          </a>
         </div>
       </div>
-      <div className="flex flex-col gap-5 w-[90%]">
+      <div className="flex flex-col justify-center items-center gap-5 w-[90%]">
         <div>
           <p className="text-white text-[50px] text-center">Meus Ingressos</p>
         </div>
-        <div className="flex flex-col justify-center items-center gap-5 w-full">
+        <div className="flex flex-col md:flex-row justify-center items-center gap-5 md:max-w-[80%]">
           {userTickets?.map((ticket, index) => {
             return (
               <div className="bg-white rounded-lg p-6 gap-3">
@@ -141,9 +141,6 @@ export default function myTicketsPage() {
                   </p>
                 </div>
                 <div className="flex flex-col justify-center items-center gap-3">
-                  <p className="text-center text-[150%] text-black">
-                    {ticket.invoice.selected_ticket_type}
-                  </p>
                   <div className="flex flex-col justify-center items-center">
                     <img src={userCodes?.[index].toString()} alt="" />
                     <p className="text-[160%] text-black">

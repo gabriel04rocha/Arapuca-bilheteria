@@ -117,8 +117,12 @@ export const getUserTickets = async (
   request: FastifyRequest<{ Querystring: userTicketParams }>,
   reply: FastifyReply,
 ) => {
+  const userSession = await auth.api.getSession({
+    headers: fromNodeHeaders(request.headers),
+  });
+
   try {
-    const userTickets = await getTicketsByUserId(request.query.userId);
+    const userTickets = await getTicketsByUserId(`${userSession?.user.id}`);
     return reply.code(200).send(userTickets);
   } catch (error) {
     if (error instanceof DbError) {

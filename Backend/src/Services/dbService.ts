@@ -213,11 +213,6 @@ export const getTicketsByUserId = async (userId: string) => {
     select: {
       confirmation_id: true,
       ticket_status: true,
-      invoice: {
-        select: {
-          selected_ticket_type: true,
-        },
-      },
     },
   });
 
