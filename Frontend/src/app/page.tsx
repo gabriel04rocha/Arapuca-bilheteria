@@ -239,23 +239,22 @@ export default function Home() {
           </div>
 
           <div className="stats gap-5 md:gap-10 flex flex-col md:flex-row justify-center items-center w-full">
-            <div className="border rounded-md p-5 flex flex-col justify-center items-center text-center relative max-w-[360px]">
+            <div className="border rounded-md p-5 flex flex-col justify-center items-center text-center relative min-w-[246px] min-h-[154px] md:min-w-[340px] md:min-h-[180px]">
               <div className=" text-[200%] text-white">Data</div>
-              <div className="font-hanson text-[195%] md:text-[300%] text-white leading-8 md:leading-10">
+              <div className="font-hanson text-[195%] md:text-[300%] text-white leading-8 md:leading-10 whitespace-pre-line">
                 {CONFIG.evento.data}
                 <br />
                 {CONFIG.evento.horario}
               </div>
             </div>
-            <div className="slice flex flex-col justify-center items-center text-center max-w-[360px] border rounded-md p-5">
+            <div className="slice flex flex-col justify-center items-center text-center md:min-w-[340px] border rounded-md p-5 min-w-[246px] min-h-[154px] md:min-h-[180px]">
               <div className=" text-[200%] text-white-600">Local</div>
-              <div className="font-hanson text-[145%] md:text-[235%] leading-5 md:leading-10">
+              <div className="font-hanson text-[170%] md:text-[270%] leading-7 md:leading-10 whitespace-pre-line">
                 {CONFIG.evento.local}
               </div>
             </div>
-            <div className="slice flex flex-col justify-center items-center text-center max-w-[360px] border rounded-md p-5">
-              <div className=" text-[200%] text-white-600">Preço</div>
-              <div className="font-hanson text-[145%] md:text-[235%] leading-5 md:leading-10">
+            <div className="slice flex flex-col justify-center items-center text-center md:min-w-[340px] border rounded-md p-5 min-w-[246px] min-h-[154px] md:min-h-[180px]">
+              <div className="font-hanson text-[200%] md:text-[300%] leading-5 md:leading-10 whitespace-pre-line">
                 {CONFIG.evento.preco}
               </div>
             </div>
