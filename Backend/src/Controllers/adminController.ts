@@ -152,7 +152,7 @@ export const createVoucherTicket = async (
       customer_cpf: data.cpf,
       customer_email: data.email,
       customer_phone_number: data.phoneNumber,
-      order_nsu: "not_applicable",
+      order_nsu: "not_applicable_" + crypto.randomUUID(),
       payment_url: "not_applicable",
       user_id: `${user?.user.id}`,
       payment_status: "PAID" as const,
