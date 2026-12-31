@@ -164,7 +164,7 @@ export default function loginPage() {
               {errors.password && <span>{errors.password.message}</span>}
             </Field>
           </FieldSet>
-          <a href="">Esqueci minha senha</a>
+          {/* <a href="">Esqueci minha senha</a> */}
           <Button type="submit" className="text-[17px] p-5">
             Enviar
           </Button>
