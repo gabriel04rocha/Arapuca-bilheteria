@@ -159,7 +159,10 @@ export const createVoucherTicket = async (
       price: Number(data.ticketPrice),
     }));
 
-    const createdInvoice = await createComplimentaryTicket(invoiceData);
+    const createdInvoice = await createComplimentaryTicket(
+      invoiceData,
+      specialTicketType,
+    );
 
     return reply.status(201).send({
       message: "Cortesias criadas com sucesso.",

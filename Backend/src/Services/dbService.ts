@@ -432,6 +432,7 @@ export const createVouchers = async (
 
 export const createComplimentaryTicket = async (
   invoiceData: invoiceCreationBasic,
+  specialTicketType: any,
 ) => {
   return await fastify.prisma.$transaction(async (prisma) => {
     const createdInvoices = await fastify.prisma.invoice.createManyAndReturn({
@@ -451,6 +452,7 @@ export const createComplimentaryTicket = async (
         invoice_id: data.id,
         user_id: `${data.user_id}`,
         confirmation_id: confirmationID,
+        voucher_id: specialTicketType.id,
       };
     });
 
