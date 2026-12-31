@@ -199,6 +199,14 @@ export default function Home() {
             >
               Deslogar
             </button>
+            <button
+              onClick={() => {
+                window.location.replace("/meus-ingressos");
+              }}
+              className="text-black hover:text-white bg-white transition hover:bg-black p-2 rounded-sm"
+            >
+              Meus ingressos
+            </button>
           </div>
         ) : (
           <div className="flex p-5 justify-end gap-5">
