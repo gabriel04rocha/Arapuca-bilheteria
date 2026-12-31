@@ -24,7 +24,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import TicketValidationComponent from "../components/TicketValidationComponent";
+// import TicketValidationComponent from "../components/TicketValidationComponent";
+import { Scanner } from "@yudiel/react-qr-scanner";
+import { toast } from "@/components/ui/toast";
 
 export default function guestListPage() {
   const [userEmail, setUserEmail] = useState("");
@@ -32,6 +34,8 @@ export default function guestListPage() {
   const [alertSwitch, setAlertSwitch] = useState(false);
   const [isAlertVisible, setIsAlertVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
   const [guests, setGuests] = useState<guestTicketInformation[]>([]);
   const [alertType, setAlertType] = useState<
@@ -48,12 +52,12 @@ export default function guestListPage() {
     phone: string;
   };
 
-  async function handleSubmitToParent(data: { confirmationID: string }) {
+  async function handleScan(data: string) {
     await axios
       .post(
         `${process.env.NEXT_PUBLIC_API_URL}/validate-ticket`,
         {
-          confirmationID: data.confirmationID,
+          confirmationID: data,
         },
         {
           withCredentials: true,
@@ -91,6 +95,12 @@ export default function guestListPage() {
       });
 
     triggerAlert("Ticket invalidado com sucesso!", "default");
+
+    setSuccess(true);
+
+    setTimeout(() => {
+      setSuccess(false);
+    }, 2000);
   }
 
   async function sendEmail(email: string, confirmationCode: string) {
@@ -251,6 +261,16 @@ export default function guestListPage() {
     return <Loading />;
   }
 
+  if (success) {
+    return (
+      <div className="bg-green-900 min-h-screen flex justify-center items-center">
+        <p className="text-[150%] text-center">
+          Ingresso validado com sucesso.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="bg-white/20 w-full h-[50px] flex flex-row justify-between items-center p-7">
@@ -285,8 +305,20 @@ export default function guestListPage() {
                   festa.
                 </DialogDescription>
               </DialogHeader>
-              <TicketValidationComponent
+              {/* <TicketValidationComponent
                 submitToParent={handleSubmitToParent}
+              /> */}
+              <Scanner
+                onScan={(result) => handleScan(result[0].rawValue)}
+                constraints={{
+                  facingMode: "environment",
+                }}
+                onError={() =>
+                  toast.add({
+                    type: "error",
+                    description: "Erro na leitura do código.",
+                  })
+                }
               />
             </DialogContent>
           </Dialog>

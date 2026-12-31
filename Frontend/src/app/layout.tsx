@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Pirata_One, Barlow_Condensed, Inter, Archivo } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { Toaster } from "@/components/ui/toast";
 import localFont from "next/font/local";
 
 const hanson = localFont({
@@ -59,6 +60,7 @@ export default function RootLayout({
         className={`${pirata.variable} ${barlow.variable} ${hanson.variable} ${bahisy.variable} min-h-screen bg-[#380404]`}
       >
         {children}
+        <Toaster />
       </body>
     </html>
   );

@@ -210,6 +210,10 @@ export const getTicketsByUserId = async (userId: string) => {
     where: {
       user_id: userId,
     },
+    select: {
+      confirmation_id: true,
+      ticket_status: true,
+    },
   });
 
   if (!tickets) {

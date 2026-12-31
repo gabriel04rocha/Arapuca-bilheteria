@@ -120,22 +120,19 @@ export default function AdminPanel() {
   };
 
   useEffect(() => {
-    async function checkAuth() {
+    const checkAuth = async () => {
       const userSession = await authClient.getSession();
 
-      if (!userSession.data?.user) {
+      if (!userSession || userSession.data?.user.role !== "admin") {
         window.location.replace("/");
         return;
       }
-
-      if (userSession.data?.user.role !== "admin") {
-        window.location.replace("/");
-        return;
-      }
-    }
+      return userSession;
+    };
 
     async function getSpecialTicketTypes() {
-      await checkAuth();
+      checkAuth();
+
       try {
         const data = await axios.get(
           `${process.env.NEXT_PUBLIC_API_URL}/all-special-ticket-types`,
