@@ -18,6 +18,7 @@ model Invoice {
   receipt_url              String?
   ticket                   Ticket?
   voucher                  Voucher?
+  selected_ticket_type     String?
   special_ticket_type_id   String?
   voucher_identifier       String?
   customer_name            String
@@ -51,7 +52,7 @@ model Ticket {
   ticket_status      TicketStatus @default(VALID)
 
   voucher            Voucher? @relation(fields: [voucher_id], references: [id])
-  invoice            Invoice @relation(fields: [invoice_id], references: [id])
+  invoice            Invoice? @relation(fields: [invoice_id], references: [id])
   user               User @relation(fields: [user_id], references: [id])
 }
 
