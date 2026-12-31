@@ -8,6 +8,6 @@ export const CONFIG = {
     horario: "20:00",
     local: `PARAÍSO\nTROPICAL`,
     cidade: "Brasília/nDF",
-    preco: "50 REAIS",
+    preco: "120 REAIS",
   },
 };
