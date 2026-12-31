@@ -18,8 +18,8 @@ export async function createPaymentLink(
         items: [
           {
             quantity: 1,
-            price: 6000,
-            description: `Ingresso Virada Grove Unissex - 3º Lote`, // {{VERIFICAR}} Buscar das opções cadastradas no banco de dados ao invés de confiar no front
+            price: 5000,
+            description: `Ingresso Virada Grove - 3º Lote`, // {{VERIFICAR}} Buscar das opções cadastradas no banco de dados ao invés de confiar no front
           },
         ],
         redirect_url: "https://grove.ar4puca.com.br/obrigado",
