@@ -117,10 +117,12 @@ export const getUserTickets = async (
   request: FastifyRequest<{ Querystring: userTicketParams }>,
   reply: FastifyReply,
 ) => {
-  try {
-    console.log(request.query.userId);
+  const userSession = await auth.api.getSession({
+    headers: fromNodeHeaders(request.headers),
+  });
 
-    const userTickets = await getTicketsByUserId(request.query.userId);
+  try {
+    const userTickets = await getTicketsByUserId(`${userSession?.user.id}`);
     return reply.code(200).send(userTickets);
   } catch (error) {
     if (error instanceof DbError) {
@@ -138,7 +140,7 @@ export const getUserTickets = async (
     );
     return reply.code(500).send({
       name: "INTERNAL_SERVER_ERROR",
-      message: "Houve um erro interno do servidor.",
+      message: "Houve um erro interno do servidor: " + error,
     });
   }
 };

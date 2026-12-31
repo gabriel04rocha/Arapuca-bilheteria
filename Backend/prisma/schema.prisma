@@ -16,6 +16,7 @@ model Invoice {
   transaction_nsu          String?       @unique
   payment_url              String?       @unique
   receipt_url              String?
+  selected_ticket_type     String?
   ticket                   Ticket?
   voucher                  Voucher?
   special_ticket_type_id   String?
